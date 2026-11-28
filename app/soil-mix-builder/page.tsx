@@ -9,6 +9,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
+import CommunityMixes from './CommunityMixes'
 
 type Ingredient = {
   id: string
@@ -159,6 +160,7 @@ export default function SoilMixBuilderPage() {
   const [saved, setSaved] = useState<string | null>(null)
 
   const [mixName, setMixName] = useState('')
+  const [designedFor, setDesignedFor] = useState('')
   const [rows, setRows] = useState<Row[]>([])
   const [additiveIds, setAdditiveIds] = useState<string[]>([])
   const [adding, setAdding] = useState('')
@@ -267,6 +269,7 @@ export default function SoilMixBuilderPage() {
           name: mixName.trim(),
           recipe: additiveText ? `${recipeText} (by volume). Additives: ${additiveText}` : `${recipeText} (by volume)`,
           organic_percent: organicText(),
+          intended_for: designedFor.trim() || undefined,
           status: 'Untested',
           rationale: 'Built in the Soil Mix Builder from the AusBonsai potting mix threads.',
         }),
@@ -275,6 +278,7 @@ export default function SoilMixBuilderPage() {
       if (!res.ok) throw new Error(json.error || 'Failed to save')
       setSaved(mixName.trim())
       setMixName('')
+      setDesignedFor('')
       setRows([])
       setAdditiveIds([])
     } catch (e) {
@@ -390,6 +394,17 @@ export default function SoilMixBuilderPage() {
               />
             </div>
 
+            <div style={{ marginBottom: '14px' }}>
+              <label style={labelStyle}>Designed for (species or group)</label>
+              <input
+                type="text"
+                value={designedFor}
+                onChange={(e) => setDesignedFor(e.target.value)}
+                style={inputStyle}
+                placeholder="e.g. River Red Gum"
+              />
+            </div>
+
             <label style={labelStyle}>Ingredients (percent by volume)</label>
             {rows.length === 0 && <p style={{ color: '#6b6248', fontSize: '14px', margin: '0 0 10px' }}>Nothing added yet.</p>}
             {rows.map((r) => {
@@ -487,6 +502,8 @@ export default function SoilMixBuilderPage() {
               )}
             </div>
           </div>
+
+          <CommunityMixes />
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '8px' }}>
             <h2 style={{ fontSize: '20px', margin: 0 }}>Ingredient library ({active.length})</h2>
