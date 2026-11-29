@@ -378,6 +378,9 @@ export default function Home() {
           <Link href="/soil-mix-builder" style={{ fontSize: '13px', background: '#9a7432', color: 'white', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
             Soil Mix Builder
           </Link>
+          <Link href="/seasonal-tasks" style={{ fontSize: '13px', background: '#2f7d5b', color: 'white', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
+            Seasonal Tasks
+          </Link>
           <Link href="/overdue" style={{ fontSize: '13px', background: '#dc2626', color: 'white', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
             Overdue{!loading ? ` (${overdueItems.length + overdueReminders.length})` : ''}
           </Link>
