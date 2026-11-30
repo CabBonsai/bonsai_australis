@@ -26,6 +26,7 @@ type Booklet = {
   version: number;
   content: string | null;
   pdf_url: string | null;
+  cover_subtitle: string | null;
 };
 type ReportRow = { label: string; value: string | null };
 type ReportSectionData = { id: string; title: string; rows: ReportRow[] };
@@ -141,13 +142,19 @@ function ChapterBody({ content, fallbackTitle, latinName }: { content: string; f
 // blank; the line is real text laid over it, so every booklet gets its own species name without a
 // new picture. The closing page is one fixed image. Sizes use container units so the lettering
 // scales with the page on screen and in print.
-function BookletCover({ line }: { line: string }) {
+function BookletCover({ line, sub }: { line: string; sub?: string | null }) {
   const text = `Chapter: ${line}`;
+  // Optional second line (a cultivar name). The chapter line moves up a little to make room.
+  const subText = sub && sub.trim() ? `\u2018${sub.trim()}\u2019` : null;
+  const subSize = subText ? Math.min(5.6, (5.6 * 14) / Math.max(subText.length, 1)) : 0;
   // 4.35cqw fits a 31-character line; longer names shrink to stay inside the gold rule.
   const size = Math.min(4.35, (4.35 * 31) / Math.max(text.length, 1));
   return (
     <div className="booklet-page booklet-cover" role="img" aria-label={`Cover: ${text}`}>
-      <div className="booklet-cover-line" style={{ fontSize: `${size}cqw` }}>{text}</div>
+      <div className="booklet-cover-line" style={{ fontSize: `${size}cqw`, ...(subText ? { top: '69.4%' } : {}) }}>{text}</div>
+      {subText && (
+        <div className="booklet-cover-line" style={{ fontSize: `${subSize}cqw`, top: '73.9%' }}>{subText}</div>
+      )}
     </div>
   );
 }
@@ -474,6 +481,13 @@ export default function BookletsPage() {
                 placeholder="Booklet title"
                 style={{ padding: '6px 8px', border: '1px solid #ccc', borderRadius: 4, flex: '1 1 200px' }}
               />
+              <input
+                value={booklet?.cover_subtitle ?? ''}
+                onChange={(e) => setBooklet((b) => (b ? { ...b, cover_subtitle: e.target.value } : b))}
+                onBlur={() => saveBooklet({ cover_subtitle: booklet?.cover_subtitle?.trim() ? booklet.cover_subtitle.trim() : null })}
+                placeholder="Cover cultivar (optional)"
+                style={{ padding: '6px 8px', border: '1px solid #ccc', borderRadius: 4, flex: '1 1 140px' }}
+              />
               <select
                 value={booklet?.status ?? 'draft'}
                 onChange={(e) => saveBooklet({ status: e.target.value })}
@@ -559,7 +573,7 @@ export default function BookletsPage() {
             {editorMode === 'preview' && (
               <div id="booklet-preview" className="booklet-preview" data-print-ready={booklet && reference && reportDone ? '1' : '0'}>
                 {includeCovers && (
-                  <BookletCover line={reference?.species.species ?? report?.species.name ?? booklet?.title ?? ''} />
+                  <BookletCover line={reference?.species.species ?? report?.species.name ?? booklet?.title ?? ''} sub={booklet?.cover_subtitle} />
                 )}
                 <ChapterBody
                   content={booklet?.content ?? ''}
