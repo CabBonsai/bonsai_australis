@@ -1549,7 +1549,7 @@ export default function CollectionDetailPage() {
           <Field label="Plan"><textarea value={tree.plan || ''} onChange={e => set('plan', e.target.value)} rows={2} style={inputStyle} /></Field>
          <Field label="Intended Look"><textarea value={tree.intended_look || ''} onChange={e => set('intended_look', e.target.value)} rows={2} style={inputStyle} /></Field>
           <PhotoField label="Inspiration Photo" value={tree.inspiration_photo || ''} onChange={v => set('inspiration_photo', v)} />
-          <Field label="Work Plan"><textarea value={tree.work_plan || ''} onChange={e => set('work_plan', e.target.value)} rows={2} style={inputStyle} /></Field>
+          <Field label="Work Plan"><textarea value={tree.work_plan || ''} onChange={e => set('work_plan', e.target.value)} rows={2} ref={el => { if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px' } }} style={{ ...inputStyle, lineHeight: '25px', maxHeight: '524px', overflowY: 'auto', resize: 'vertical' }} /></Field>
         </Section>
 
         <Section title="Commercial">
