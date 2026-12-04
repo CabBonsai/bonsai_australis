@@ -105,9 +105,12 @@ export const REPORT_SECTIONS: ReportSection[] = [
       { label: 'Years to Initial Nebari', field: 'years_to_initial_nebari' },
       { label: 'Years to Mature Nebari', field: 'years_to_mature_nebari' },
       { label: 'Taproot Removal Tolerance', field: 'taproot_removal_tolerance' },
+      { label: 'Radial Root Pruning Response', field: 'radial_root_pruning_response' },
       { label: 'Root Reduction Tolerance', field: 'root_reduction_tolerance' },
+      { label: 'Root Rot Susceptibility', field: 'root_rot_susceptibility' },
       { label: 'Best Techniques', field: 'best_techniques_for_species' },
       { label: 'Typical Faults', field: 'typical_nebari_faults' },
+      { label: 'Ultimate Nebari Quality', field: 'ultimate_nebari_quality_potential' },
       { label: 'Corrective Strategies', field: 'corrective_strategies' },
       { label: 'Preferred Pot Depth', field: 'preferred_pot_depth' },
       { label: 'Preferred Pot Width', field: 'preferred_pot_width' },
@@ -264,7 +267,7 @@ export const INTERNAL_WORDING = /\b(session\s*\d+|REVISED|CORRECTED|owner'?s sta
 // What actually PRINTS in Part Two (and in the downloaded PDF). The Studio screen still shows every
 // field so gaps and problems are visible, but only the rows listed here are printed, and any of those
 // whose text still contains working-note wording (PRINT_BLOCK) is held back until it is reworded.
-// Sections not listed (Advanced & Expert, Propagation, long free-text notes) never print.
+// Sections not listed (Propagation, long free-text notes such as Species Notes) never print.
 // A section with no label list prints every row it has (Bonsai Suitability Profile).
 export const PRINT_ROWS: Record<string, string[] | 'all'> = {
   species_info: ['Genus', 'Family', 'Pure Species / AU Native', 'Origin', 'Natural Habitat'],
@@ -274,12 +277,21 @@ export const PRINT_ROWS: Record<string, string[] | 'all'> = {
     'Best Fertiliser (AU)', 'Repotting', 'Best Soil Mix', 'Pests & Diseases', 'Frost Risk', 'Min Temp (°C)',
     'Pruning Season', 'Repotting Season', 'Repotting Frequency (yrs)',
   ],
-  toxicity: ['Toxicity Level', 'Toxic to Humans', 'Toxic to Pets', 'Toxic to Livestock', 'Toxic Parts', 'Symptoms'],
+  toxicity: ['Toxicity Level', 'Toxic to Humans', 'Toxic to Pets', 'Toxic to Livestock', 'Toxic Parts', 'Symptoms', 'Severity Notes'],
   fertilisation: ['P Tolerance', 'N Requirement', 'Preferred Types', 'Avoid', 'Recommended Products'],
-  pruning: ['Core Rules', 'Structural Timing', 'Structural Limits', 'Maintenance Timing', 'Common Mistakes'],
+  pruning: [
+    'Core Rules', 'Structural Timing', 'Structural Limits', 'Maintenance Timing', 'Old Wood Management',
+    'Branch Selection', 'Common Mistakes',
+  ],
   nebari: [
-    'Root Architecture', 'Natural Nebari Form', 'Taproot Removal Tolerance', 'Root Reduction Tolerance',
-    'Typical Faults', 'Preferred Pot Depth', 'Preferred Pot Width',
+    'Root Architecture', 'Natural Nebari Form', 'Years to Initial Nebari', 'Years to Mature Nebari',
+    'Taproot Removal Tolerance', 'Radial Root Pruning Response', 'Root Reduction Tolerance',
+    'Root Rot Susceptibility', 'Best Techniques', 'Typical Faults', 'Ultimate Nebari Quality',
+    'Preferred Pot Depth', 'Preferred Pot Width',
+  ],
+  advanced: [
+    'pH Target', 'Needle Control', 'Development Years 1–3', 'Development Years 4–6', 'Development Years 7–8',
+    'Development Years 9–10',
   ],
   seasonal: ['Spring', 'Summer', 'Autumn', 'Winter', 'General Notes'],
   regional: ['Tropical', 'Subtropical', 'Temperate', 'Cold', 'Cold Risk', 'Availability (Australia)'],
