@@ -456,7 +456,7 @@ function VariantCareInfo({ variantSpNo }: { variantSpNo: number | null | undefin
   )
 }
 
-const EVENT_TYPE_OPTIONS = ['repot', 'prune', 'fertilise', 'wire_check', 'wire_removal', 'recovery', 'other']
+const EVENT_TYPE_OPTIONS = ['repot', 'prune', 'tip_prune', 'fertilise', 'wire_check', 'wire_removal', 'recovery', 'other']
 
 // Local-date helpers (avoid toISOString(), which shifts the day in Australian time zones).
 function toLocalDateString(d: Date): string {

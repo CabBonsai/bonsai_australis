@@ -142,7 +142,7 @@ export default function OverduePage() {
   overdueItems.forEach(i => { typeCounts[i.ev.event_type] = (typeCounts[i.ev.event_type] || 0) + 1 })
   const typeLabel = (t: string) => String(t || 'other').replace(/_/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase())
   // The usual task types always appear (with 0 when nothing is overdue) so the list is predictable.
-  const DEFAULT_TYPES = ['fertilise', 'prune', 'wire_check', 'repot', 'recovery', 'other']
+  const DEFAULT_TYPES = ['fertilise', 'prune', 'tip_prune', 'wire_check', 'repot', 'recovery', 'other']
   const typeOptions = [...new Set([...DEFAULT_TYPES, ...Object.keys(typeCounts)])]
 
   // A saved filter that is no longer an option falls back to showing everything.
