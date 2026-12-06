@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { INTERNAL_WORDING, PRINT_BLOCK, PRINT_ROWS, isPrintable } from '@/lib/advancedReport';
 
-type SpeciesResult = { sp_no: number; species: string; species_genus: string; common_name: string | null };
+type SpeciesResult = { sp_no: number; species: string; species_genus: string; common_name: string | null; australian_native?: boolean | null };
 type BookletListItem = {
   id: string;
   sp_no: number;
@@ -142,7 +142,7 @@ function ChapterBody({ content, fallbackTitle, latinName }: { content: string; f
 // blank; the line is real text laid over it, so every booklet gets its own species name without a
 // new picture. The closing page is one fixed image. Sizes use container units so the lettering
 // scales with the page on screen and in print.
-function BookletCover({ line, sub }: { line: string; sub?: string | null }) {
+function BookletCover({ line, sub, nonNative }: { line: string; sub?: string | null; nonNative?: boolean }) {
   const text = `Chapter: ${line}`;
   // Optional second line (a cultivar name). The chapter line moves up a little to make room.
   const subText = sub && sub.trim() ? `\u2018${sub.trim()}\u2019` : null;
@@ -150,7 +150,7 @@ function BookletCover({ line, sub }: { line: string; sub?: string | null }) {
   // 4.35cqw fits a 31-character line; longer names shrink to stay inside the gold rule.
   const size = Math.min(4.35, (4.35 * 31) / Math.max(text.length, 1));
   return (
-    <div className="booklet-page booklet-cover" role="img" aria-label={`Cover: ${text}`}>
+    <div className={`booklet-page booklet-cover${nonNative ? ' booklet-cover-nonnative' : ''}`} role="img" aria-label={`Cover: ${text}`}>
       <div className="booklet-cover-line" style={{ fontSize: `${size}cqw`, ...(subText ? { top: '69.4%' } : {}) }}>{text}</div>
       {subText && (
         <div className="booklet-cover-line" style={{ fontSize: `${subSize}cqw`, top: '73.9%' }}>{subText}</div>
@@ -573,7 +573,7 @@ export default function BookletsPage() {
             {editorMode === 'preview' && (
               <div id="booklet-preview" className="booklet-preview" data-print-ready={booklet && reference && reportDone ? '1' : '0'}>
                 {includeCovers && (
-                  <BookletCover line={reference?.species.species ?? report?.species.name ?? booklet?.title ?? ''} sub={booklet?.cover_subtitle} />
+                  <BookletCover line={reference?.species.species ?? report?.species.name ?? booklet?.title ?? ''} sub={booklet?.cover_subtitle} nonNative={reference?.species.australian_native === false} />
                 )}
                 <ChapterBody
                   content={booklet?.content ?? ''}
@@ -673,6 +673,7 @@ export default function BookletsPage() {
           print-color-adjust: exact;
         }
         .booklet-cover { background-image: url('/booklet/cover-blank.jpg'); }
+        .booklet-cover-nonnative { background-image: url('/booklet/cover-blank-nonnative.jpg'); }
         .booklet-closing { background-image: url('/booklet/closing.jpg'); margin: 28px auto 0; }
         .booklet-cover-line {
           position: absolute;

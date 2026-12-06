@@ -163,7 +163,7 @@ export async function GET(req: NextRequest) {
 
     const { data: speciesRow } = await supabaseServer
       .from('species')
-      .select('sp_no, species, species_genus, common_name')
+      .select('sp_no, species, species_genus, common_name, australian_native')
       .eq('sp_no', spNo)
       .maybeSingle();
     if (!speciesRow) return NextResponse.json({ error: 'species not found' }, { status: 404 });
