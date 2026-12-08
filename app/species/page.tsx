@@ -376,7 +376,7 @@ export default function SpeciesList() {
               </li>
             )}
           <li style={{ borderBottom: '1px solid #e5e7eb' }}>
-            <Link href={`/species/${(s as any)._isVariant ? (s as any)._parentSpNo : s.sp_no}`} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 0', textDecoration: 'none' }}>
+            <Link href={(s as any)._isVariant ? `/variants/${s.sp_no}` : `/species/${s.sp_no}`} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 0', textDecoration: 'none' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
                 {s.reference_photo && (
                   <img
