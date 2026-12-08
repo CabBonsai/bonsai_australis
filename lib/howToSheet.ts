@@ -79,13 +79,43 @@ export function wrapDoc(body: string, extraCss = ''): string {
   return `<!doctype html><html><head><meta charset="utf-8"><style>${CSS}${extraCss}</style></head><body>${body}</body></html>`;
 }
 
-export function sectionHtml(section: SheetSection): string {
-  if (section.html) return wrapDoc(`<h2>${esc(section.title)}</h2>${section.html}`, GUIDE_CSS);
-  const body =
-    `<h2>${esc(section.title)}</h2>` +
-    section.items.map((i) => `<div class="item"><h3>${esc(i.label)}</h3>${textToHtml(i.text)}</div>`).join('');
-  return wrapDoc(body);
+function sectionBody(section: SheetSection): string {
+  return section.html ?? section.items.map((i) => `<div class="item"><h3>${esc(i.label)}</h3>${textToHtml(i.text)}</div>`).join('');
 }
+
+// Sections flow one after another in a single document, so a short section no longer
+// leaves the rest of its page empty. Every section heading is kept with the text that follows it.
+export function sectionsHtml(sections: SheetSection[]): string {
+  const body = sections
+    .map((s) => `<section class="sec"><h2>${esc(s.title)}</h2>${sectionBody(s)}</section>`)
+    .join('');
+  return wrapDoc(body, GUIDE_CSS + FLOW_CSS);
+}
+
+// The first block of a section (its heading plus the first paragraph, list or table). Used to find out
+// which page a heading lands on: if adding it does not add a page, it sits on the previous section's last page.
+function firstBlock(section: SheetSection): string {
+  const body = sectionBody(section);
+  const m = /^(?:\s*<h3>.*?<\/h3>)?\s*(?:<p>.*?<\/p>|<ul>.*?<\/ul>|<ol>.*?<\/ol>|<table>.*?<\/table>|<div class="item">.*?<\/div>)/s.exec(body);
+  return m ? m[0] : body;
+}
+
+export function sectionsPrefixHtml(sections: SheetSection[], upTo: number, probeNext = false): string {
+  const parts = sections.slice(0, upTo).map((s) => `<section class="sec"><h2>${esc(s.title)}</h2>${sectionBody(s)}</section>`);
+  if (probeNext && sections[upTo]) {
+    const s = sections[upTo];
+    parts.push(`<section class="sec"><h2>${esc(s.title)}</h2>${firstBlock(s)}</section>`);
+  }
+  return wrapDoc(parts.join(''), GUIDE_CSS + FLOW_CSS);
+}
+
+const FLOW_CSS = `
+.sec { break-before: auto; }
+.sec + .sec { margin-top: 18mm; }
+.sec h2 { break-after: avoid; }
+p { orphans: 2; widows: 2; }
+li { break-inside: avoid; }
+`;
 
 export function coverHtml(opts: {
   logoDataUri: string | null;

@@ -6,7 +6,7 @@ import path from 'path';
 import chromium from '@sparticuz/chromium';
 import puppeteer, { type Browser } from 'puppeteer-core';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
-import { buildSections, coverHtml, indexHtml, sectionHtml, type SheetRows, type SheetSpecies } from './howToSheet';
+import { buildSections, coverHtml, indexHtml, sectionsHtml, sectionsPrefixHtml, type SheetRows, type SheetSpecies } from './howToSheet';
 
 async function loadLogo(origin: string): Promise<string | null> {
   try {
@@ -58,15 +58,22 @@ export async function renderHowToPdf(opts: {
     const dateLabel = new Intl.DateTimeFormat('en-AU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Australia/Brisbane' }).format(new Date());
     const logo = await loadLogo(origin);
 
-    const sectionPdfs: PDFDocument[] = [];
-    for (const s of sections) sectionPdfs.push(await PDFDocument.load(await htmlToPdf(browser, sectionHtml(s))));
+    // All sections flow together in one document (no new page per section).
+    const body = await PDFDocument.load(await htmlToPdf(browser, sectionsHtml(sections)));
+    const pageCount = async (html: string) => (await PDFDocument.load(await htmlToPdf(browser, html))).getPageCount();
 
-    let next = 3;
-    const entries = sections.map((s, i) => {
-      const e = { title: s.title, page: next };
-      next += sectionPdfs[i].getPageCount();
-      return e;
-    });
+    // Work out the page each heading lands on: render everything before it, then the same plus its
+    // heading and first block. If that adds a page, the heading starts a new page; otherwise it sits on the last one.
+    const entries: { title: string; page: number }[] = [];
+    for (let i = 0; i < sections.length; i++) {
+      let start = 1;
+      if (i > 0) {
+        const before = await pageCount(sectionsPrefixHtml(sections, i));
+        const withHeading = await pageCount(sectionsPrefixHtml(sections, i, true));
+        start = withHeading > before ? before + 1 : before;
+      }
+      entries.push({ title: sections[i].title, page: start + 2 }); // cover = 1, index = 2
+    }
 
     const cover = await PDFDocument.load(await htmlToPdf(browser, coverHtml({ logoDataUri: logo, species, sections, dateLabel })));
     const index = await PDFDocument.load(await htmlToPdf(browser, indexHtml(entries)));
@@ -75,7 +82,7 @@ export async function renderHowToPdf(opts: {
     // Cover is forced to a single page and the index to one page (a sheet has at most 8 aspects).
     for (const p of await out.copyPages(cover, [0])) out.addPage(p);
     for (const p of await out.copyPages(index, [0])) out.addPage(p);
-    for (const d of sectionPdfs) for (const p of await out.copyPages(d, d.getPageIndices())) out.addPage(p);
+    for (const p of await out.copyPages(body, body.getPageIndices())) out.addPage(p);
 
     const font = await out.embedFont(StandardFonts.Helvetica);
     const total = out.getPageCount();
