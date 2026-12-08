@@ -14,7 +14,7 @@ const ID_COLUMN = 'collection_id';
 // GET /api/collection       -> all rows
 // GET /api/collection?id=x  -> single row
 // Optional filters (admin pages): select, in_collection=true, active_or_deceased=1,
-// ids=a,b,c (collection_id list), sp_no=n, order=col, asc=0|1, single=1.
+// ids=a,b,c (collection_id list), sp_no=n, variant_sp_no=n, order=col, asc=0|1, single=1.
 // Responses for the filtered form are { data } / { error }; the plain forms
 // keep their original shape.
 const ACTIVE_OR_DECEASED =
@@ -23,7 +23,7 @@ const ACTIVE_OR_DECEASED =
 export async function GET(req: NextRequest) {
   const sp = req.nextUrl.searchParams;
   const id = sp.get('id');
-  const filtered = ['select', 'in_collection', 'active_or_deceased', 'ids', 'sp_no', 'order'].some(k => sp.has(k));
+  const filtered = ['select', 'in_collection', 'active_or_deceased', 'ids', 'sp_no', 'variant_sp_no', 'order'].some(k => sp.has(k));
 
   if (filtered) {
     const cols = sp.get('select') ?? '*';
@@ -35,6 +35,7 @@ export async function GET(req: NextRequest) {
     if (sp.get('active_or_deceased') === '1') q = q.or(ACTIVE_OR_DECEASED);
     if (sp.has('ids')) q = q.in(ID_COLUMN, sp.get('ids')!.split(',').filter(Boolean));
     if (sp.has('sp_no')) q = q.eq('sp_no', Number(sp.get('sp_no')));
+    if (sp.has('variant_sp_no')) q = q.eq('variant_sp_no', Number(sp.get('variant_sp_no')));
     if (sp.has('order')) {
       const col = sp.get('order')!;
       if (!/^[A-Za-z0-9_]+$/.test(col)) return NextResponse.json({ error: 'Invalid order' }, { status: 400 });
