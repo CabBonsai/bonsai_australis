@@ -333,6 +333,9 @@ export default function Home() {
           <Link href="/downloads-admin" style={{ fontSize: '13px', background: '#475569', color: 'white', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
             Downloads Admin
           </Link>
+          <Link href="/shop-admin" style={{ fontSize: '13px', background: '#b45309', color: 'white', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
+            Shop
+          </Link>
           <Link href="/research-projects" style={{ fontSize: '13px', background: '#059669', color: 'white', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
             Research Projects
           </Link>
