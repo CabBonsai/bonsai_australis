@@ -81,6 +81,20 @@ const TOPICS: { id: string; label: string; sources: { table: string; fields: str
     ],
   },
   {
+    // Gathers everything about building structure while the plant is still very young (tubestock
+    // to first training pot): when to start wiring and pruning, how fast it grows, how well it
+    // takes a bend, and its trunk movement potential. These fields also appear under Wiring,
+    // Taper & Movement and Tubestock Development, but this topic puts them in one place.
+    id: 'early_structure',
+    label: 'Early Wiring & Structure (young plants)',
+    sources: [
+      { table: 'tubestock_development', fields: ['first_structure_timing', 'first_pruning_timing', 'growth_rate_expected', 'nursery_to_training_pot', 'species_specific_notes', 'research_status', 'data_source', 'needs_verification'] },
+      { table: 'bonsai_suitability', fields: ['wire_bend_tolerance', 'wire_bend_notes', 'taper_movement_score'] },
+      { table: 'care_guide', fields: ['wiring', 'branch_direction_after_wiring', 'technical_training_styling', 'research_status', 'data_source', 'needs_verification'] },
+      { table: 'taper_movement', fields: ['natural_taper_tendency', 'trunk_movement_potential', 'best_techniques_for_species', 'notes', 'research_status', 'data_source', 'needs_verification'] },
+    ],
+  },
+  {
     id: 'regional',
     label: 'Regional Suitability & Climate',
     sources: [
