@@ -88,7 +88,7 @@ const TOPICS: { id: string; label: string; sources: { table: string; fields: str
     id: 'early_structure',
     label: 'Early Wiring & Structure (young plants)',
     sources: [
-      { table: 'tubestock_development', fields: ['first_structure_timing', 'first_pruning_timing', 'growth_rate_expected', 'nursery_to_training_pot', 'species_specific_notes', 'research_status', 'data_source', 'needs_verification'] },
+      { table: 'tubestock_development', fields: ['early_wiring_trialled', 'early_wiring_outcome', 'early_wiring_trial_notes', 'first_structure_timing', 'first_pruning_timing', 'growth_rate_expected', 'nursery_to_training_pot', 'species_specific_notes', 'research_status', 'data_source', 'needs_verification'] },
       { table: 'bonsai_suitability', fields: ['wire_bend_tolerance', 'wire_bend_notes', 'taper_movement_score'] },
       { table: 'care_guide', fields: ['wiring', 'branch_direction_after_wiring', 'technical_training_styling', 'research_status', 'data_source', 'needs_verification'] },
       { table: 'taper_movement', fields: ['natural_taper_tendency', 'trunk_movement_potential', 'best_techniques_for_species', 'notes', 'research_status', 'data_source', 'needs_verification'] },

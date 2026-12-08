@@ -528,6 +528,9 @@ export default function SpeciesDetail() {
       weed_competition_tolerance: tubestockDev.weed_competition_tolerance,
       irrigation_requirement: tubestockDev.irrigation_requirement,
       species_specific_notes: tubestockDev.species_specific_notes,
+      early_wiring_trialled: tubestockDev.early_wiring_trialled || null,
+      early_wiring_outcome: tubestockDev.early_wiring_outcome || null,
+      early_wiring_trial_notes: tubestockDev.early_wiring_trial_notes,
     }))
     if (seasonal) saves.push(adminPatch('seasonal_maintenance', spNo, {
       spring_maintenance_guide: seasonal.spring_maintenance_guide,
@@ -1674,6 +1677,30 @@ export default function SpeciesDetail() {
           <Field label="Weed competition tolerance" value={tubestockDev.weed_competition_tolerance} onChange={v => updateTubestockDev('weed_competition_tolerance', v)} type="textarea" />
           <Field label="Irrigation requirement" value={tubestockDev.irrigation_requirement} onChange={v => updateTubestockDev('irrigation_requirement', v)} type="textarea" />
           <Field label="Species-specific notes" value={tubestockDev.species_specific_notes} onChange={v => updateTubestockDev('species_specific_notes', v)} type="textarea" />
+        </Section>
+      )}
+      {tubestockDev && (
+        <Section title="Early Wiring Trial">
+          <div>
+            <label style={{display:'block',fontSize:'13px',fontWeight:600,textTransform:'uppercase',letterSpacing:'0.06em',color:'#8a7f5f',marginBottom:'6px'}}>Early wiring trialled?</label>
+            <select value={tubestockDev.early_wiring_trialled || ''} onChange={e => updateTubestockDev('early_wiring_trialled', e.target.value || null)} style={{width:'100%',border:'1.5px solid #e2dac2',borderRadius:'10px',padding:'12px 16px',fontSize:'17px',color:'#2b2620',background:'#fffefb',outline:'none'}}>
+              <option value="">Not recorded</option>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+          <div>
+            <label style={{display:'block',fontSize:'13px',fontWeight:600,textTransform:'uppercase',letterSpacing:'0.06em',color:'#8a7f5f',marginBottom:'6px'}}>Outcome</label>
+            <select value={tubestockDev.early_wiring_outcome || ''} onChange={e => updateTubestockDev('early_wiring_outcome', e.target.value || null)} style={{width:'100%',border:'1.5px solid #e2dac2',borderRadius:'10px',padding:'12px 16px',fontSize:'17px',color:'#2b2620',background:'#fffefb',outline:'none'}}>
+              <option value="">Not recorded</option>
+              <option value="Successful">Successful</option>
+              <option value="Partly successful">Partly successful</option>
+              <option value="Unsuccessful">Unsuccessful</option>
+              <option value="Died">Died</option>
+              <option value="Too early to tell">Too early to tell</option>
+            </select>
+          </div>
+          <Field label="Trial notes" value={tubestockDev.early_wiring_trial_notes} onChange={v => updateTubestockDev('early_wiring_trial_notes', v)} type="textarea" hint="Age or size when wired, what you did, what happened" />
         </Section>
       )}
       {pruning && (

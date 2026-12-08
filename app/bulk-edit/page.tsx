@@ -139,7 +139,7 @@ const TABLES: Record<string, TableConfig> = {
   tubestock: {
     label: 'Tubestock',
     table: 'tubestock_development',
-    columns: ['sp_no', 'species', 'establishment_period_weeks', 'survival_rate_notes', 'common_failures', 'tubestock_potting_mix', 'first_pot_size', 'potting_on_schedule', 'initial_potting_timing', 'watering_frequency', 'fertilising_regime', 'recommended_fertiliser', 'growth_rate_expected', 'first_pruning_timing', 'first_structure_timing', 'root_establishment_notes', 'nursery_to_training_pot', 'revegetation_planting_notes', 'establishment_in_ground', 'weed_competition_tolerance', 'irrigation_requirement', 'species_specific_notes', 'record_complete', 'last_updated', 'research_status', 'data_source', 'research_notes', 'reference_urls', 'needs_verification'],
+    columns: ['sp_no', 'species', 'establishment_period_weeks', 'survival_rate_notes', 'common_failures', 'tubestock_potting_mix', 'first_pot_size', 'potting_on_schedule', 'initial_potting_timing', 'watering_frequency', 'fertilising_regime', 'recommended_fertiliser', 'growth_rate_expected', 'first_pruning_timing', 'first_structure_timing', 'root_establishment_notes', 'nursery_to_training_pot', 'revegetation_planting_notes', 'establishment_in_ground', 'weed_competition_tolerance', 'irrigation_requirement', 'species_specific_notes', 'early_wiring_trialled', 'early_wiring_outcome', 'early_wiring_trial_notes', 'record_complete', 'last_updated', 'research_status', 'data_source', 'research_notes', 'reference_urls', 'needs_verification'],
     types: {
       sp_no: 'number', species: 'text', establishment_period_weeks: 'number', survival_rate_notes: 'text',
       common_failures: 'text', tubestock_potting_mix: 'text', first_pot_size: 'text', potting_on_schedule: 'text',
@@ -147,7 +147,7 @@ const TABLES: Record<string, TableConfig> = {
       recommended_fertiliser: 'text', growth_rate_expected: 'text', first_pruning_timing: 'text',
       first_structure_timing: 'text', root_establishment_notes: 'text', nursery_to_training_pot: 'text',
       revegetation_planting_notes: 'text', establishment_in_ground: 'text', weed_competition_tolerance: 'text',
-      irrigation_requirement: 'text', species_specific_notes: 'text', record_complete: 'bool',
+      irrigation_requirement: 'text', species_specific_notes: 'text', early_wiring_trialled: 'text', early_wiring_outcome: 'text', early_wiring_trial_notes: 'text', record_complete: 'bool',
       last_updated: 'text', research_status: 'text', data_source: 'text', research_notes: 'text',
       reference_urls: 'text', needs_verification: 'bool',
     },
