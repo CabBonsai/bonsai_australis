@@ -217,12 +217,16 @@ export default function SpeciesList() {
     let variantRows: any[] = []
     const vTerm = trimmed.replace(/[,()]/g, ' ').trim()
     if (vTerm.length >= 2 && pageNum === 0 && nativeFilter === 'all') {
+      // A number is matched against the cultivar's sp_no as well as its names.
+      const vFilter = isNumeric
+        ? `sp_no.eq.${Number(trimmed)},variant_name.ilike.%${vTerm}%,common_name.ilike.%${vTerm}%`
+        : `variant_name.ilike.%${vTerm}%,common_name.ilike.%${vTerm}%`
       const { data: vData } = await supabase
         .from('variants')
         .select('sp_no, variant_name, common_name, parent_sp_no')
         .eq('is_deprecated', false)
         .not('parent_sp_no', 'is', null)
-        .or(`variant_name.ilike.%${vTerm}%,common_name.ilike.%${vTerm}%`)
+        .or(vFilter)
         .order('variant_name', { ascending: true })
         .limit(25)
       const parentIds = Array.from(new Set((vData || []).map(v => v.parent_sp_no)))
