@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
+import { readCollection } from '@/lib/collectionRead'
 
 type Variant = {
   sp_no: number
@@ -68,7 +69,8 @@ export default function VariantPage() {
         setParent(p.data)
         setSuit(s.data)
       }
-      const t = await supabase.from('collection').select('collection_id, display_name, tree_name, image_url, status').eq('variant_sp_no', data.sp_no)
+      // collection has no anon SELECT policy, so read it through the admin route
+      const t = await readCollection({ select: 'collection_id, display_name, tree_name, image_url, status', variant_sp_no: String(data.sp_no) })
       setTrees(t.data || [])
       setLoading(false)
     })()
