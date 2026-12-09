@@ -7,7 +7,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 
-type Tile = { label: string; href: string; desc: string; keywords?: string; badge?: string }
+type Tile = { label: string; href: string; desc: string; keywords?: string; badge?: string; external?: boolean }
 type Group = { title: string; tiles: Tile[] }
 
 const c = {
@@ -73,6 +73,7 @@ export default function DashboardNav({ overdueCount, promisingCount, loading }: 
         { label: 'Community Submissions', href: '/community-submissions', desc: 'From website visitors' },
         { label: 'Image Manager', href: '/image-manager', desc: 'Photos' },
         { label: 'Care Sheet Settings', href: '/care-sheet-settings', desc: 'Care sheet options' },
+        { label: 'Site Analytics', href: 'https://vercel.com/dashboard', desc: 'Visitors (opens Vercel)', keywords: 'vercel visitors traffic stats', external: true },
       ],
     },
   ]
@@ -123,6 +124,7 @@ export default function DashboardNav({ overdueCount, promisingCount, loading }: 
               <Link
                 key={t.href}
                 href={t.href}
+                {...(t.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                 style={{ position: 'relative', display: 'block', textDecoration: 'none', background: c.card, border: `1px solid ${c.line}`, borderRadius: '12px', padding: '12px 14px', boxShadow: '0 1px 2px rgba(46,37,16,0.04)' }}
               >
                 <span style={{ display: 'block', fontSize: '14px', fontWeight: 600, color: c.ink, lineHeight: 1.25 }}>{t.label}</span>
