@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import DashboardNav from '@/components/DashboardNav'
 import { readCollection } from '@/lib/collectionRead'
 import { supabase } from '@/lib/supabase'
 
@@ -300,109 +301,7 @@ export default function Home() {
 
   return (
     <div style={{ maxWidth: '900px', margin: '0 auto', padding: '16px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px', flexWrap: 'wrap', gap: '8px' }}>
-        <h1 style={{ fontSize: '24px', fontWeight: 'bold', margin: 0 }}>Bonsai Australis</h1>
-        <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-          <Link href="/species" style={{ fontSize: '13px', background: '#f3f4f6', color: '#374151', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
-            Species Database
-          </Link>
-          <Link href="/review" style={{ fontSize: '13px', background: '#f3f4f6', color: '#374151', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
-            Review Queue
-          </Link>
-          <Link href="/data-gaps" style={{ fontSize: '13px', background: '#f3f4f6', color: '#374151', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
-            Data Gaps
-          </Link>
-          <Link href="/species/new" style={{ fontSize: '13px', background: '#16a34a', color: 'white', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
-            + New Species
-          </Link>
-          <Link href="/collection" style={{ fontSize: '13px', background: '#2563eb', color: 'white', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
-            My Collection
-          </Link>
-          <Link href="/bulk-edit" style={{ fontSize: '13px', background: '#7c3aed', color: 'white', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
-            Bulk Edit
-          </Link>
-          <Link href="/grower-notes" style={{ fontSize: '13px', background: '#ea580c', color: 'white', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
-            Grower Notes
-          </Link>
-          <Link href="/gallery-admin" style={{ fontSize: '13px', background: '#0d9488', color: 'white', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
-            Gallery Admin
-          </Link>
-          <Link href="/blog-admin" style={{ fontSize: '13px', background: '#c026d3', color: 'white', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
-            Blog Admin
-          </Link>
-          <Link href="/downloads-admin" style={{ fontSize: '13px', background: '#475569', color: 'white', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
-            Downloads Admin
-          </Link>
-          <Link href="/shop-admin" style={{ fontSize: '13px', background: '#b45309', color: 'white', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
-            Shop
-          </Link>
-          <Link href="/research-projects" style={{ fontSize: '13px', background: '#059669', color: 'white', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
-            Research Projects
-          </Link>
-          <Link href="/community-submissions" style={{ fontSize: '13px', background: '#b91c1c', color: 'white', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
-            Community Submissions
-          </Link>
-          <Link href="/tubestock-admin" style={{ fontSize: '13px', background: '#84670d', color: 'white', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
-           Tubestock
-          </Link>
-          <Link href="/image-manager" style={{ fontSize: '13px', background: '#d97706', color: 'white', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
-            Image Manager
-          </Link>
-          <Link href="/species-of-the-week" style={{ fontSize: '13px', background: '#d9a02b', color: '#2b2620', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none', fontWeight: 600 }}>
-            ✨ Species of the Week
-          </Link>
-          <Link href="/care-sheet-settings" style={{ fontSize: '13px', background: '#55702a', color: 'white', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
-            Care Sheet Settings
-          </Link>
-          <Link href="/genus-browser" style={{ fontSize: '13px', background: '#8a7f5f', color: 'white', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
-            Genus Browser
-          </Link>
-          <Link href="/research-search" style={{ fontSize: '13px', background: '#4a3f6b', color: 'white', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
-            Research Search
-          </Link>
-          <Link href="/booklets" style={{ fontSize: '13px', background: '#8a4f2f', color: 'white', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
-            Booklet Studio
-          </Link>
-          <Link href="/wishlist" style={{ fontSize: '13px', background: '#be123c', color: 'white', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
-            Wishlist
-          </Link>
-          <Link href="/placement-plotter" style={{ fontSize: '13px', background: '#2e6da8', color: 'white', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
-            Placement Plotter
-          </Link>
-          <Link href="/watering-zones" style={{ fontSize: '13px', background: '#0891b2', color: 'white', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
-            Watering Zones
-          </Link>
-          <Link href="/fertiliser-walk" style={{ fontSize: '13px', background: '#15803d', color: 'white', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
-            Fertiliser Walk
-          </Link>
-          <Link href="/soil-mixes" style={{ fontSize: '13px', background: '#7c5a2a', color: 'white', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
-            Soil Mixes
-          </Link>
-          <Link href="/soil-mix-builder" style={{ fontSize: '13px', background: '#9a7432', color: 'white', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
-            Soil Mix Builder
-          </Link>
-          <Link href="/seasonal-tasks" style={{ fontSize: '13px', background: '#2f7d5b', color: 'white', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
-            Seasonal Tasks
-          </Link>
-          <Link href="/overdue" style={{ fontSize: '13px', background: '#dc2626', color: 'white', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
-            Overdue{!loading ? ` (${overdueItems.length + overdueReminders.length})` : ''}
-          </Link>
-          <Link href="/elite-candidates" style={{ fontSize: '13px', background: '#4f46e5', color: 'white', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
-            Bonsai-Elite Candidates{!loading ? ` (${promisingCount})` : ''}
-          </Link>
-          <Link href="/reminders" style={{ fontSize: '13px', background: '#b45309', color: 'white', padding: '6px 12px', borderRadius: '6px', textDecoration: 'none' }}>
-            Reminders
-          </Link>
-          <button
-            onClick={async () => { await fetch('/api/logout', { method: 'POST' }); window.location.href = '/login' }}
-            style={{ fontSize: '13px', background: '#e5e7eb', color: '#374151', padding: '6px 12px', borderRadius: '6px', border: 'none', cursor: 'pointer' }}
-          >
-            Log Out
-          </button>
-        </div>
-      </div>
-
-      <p style={{ fontSize: '13px', color: '#6b7280', marginBottom: '20px' }}>Care Dashboard</p>
+      <DashboardNav overdueCount={overdueItems.length + overdueReminders.length} promisingCount={promisingCount} loading={loading} />
 
       {error && <p style={{ color: '#dc2626', marginBottom: '16px' }}>Error: {error}</p>}
       {loading && <p style={{ color: '#9ca3af' }}>Loading...</p>}
