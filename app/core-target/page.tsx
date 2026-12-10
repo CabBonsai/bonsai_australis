@@ -115,7 +115,7 @@ export default function CoreTargetPage() {
             />
             {hits.map(h => (
               <div key={h.sp_no} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 4px', borderBottom: '1px solid #f0e8c8' }}>
-                <span style={{ fontSize: '14px' }}>{h.species}{h.common_name && h.common_name !== 'Unknown' ? <span style={{ color: '#9ca3af', fontSize: '12px' }}> {h.common_name}</span> : null}</span>
+                <span style={{ fontSize: '14px' }}><span style={{ fontSize: '12px', color: '#7a6a3a', marginRight: '6px' }}>#{h.sp_no}</span>{h.species}{h.common_name && h.common_name !== 'Unknown' ? <span style={{ color: '#9ca3af', fontSize: '12px' }}> {h.common_name}</span> : null}</span>
                 <button
                   onClick={() => setCore(h.sp_no, !h.core_target)}
                   style={{ fontSize: '12px', padding: '4px 10px', borderRadius: '6px', border: '1px solid #e0d3a8', background: h.core_target ? '#fff' : '#3f5228', color: h.core_target ? '#7a6a3a' : '#fff', cursor: 'pointer' }}
@@ -141,6 +141,7 @@ export default function CoreTargetPage() {
               style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', textDecoration: 'none', color: 'inherit', background: r.done ? '#f0f7e6' : '#fffdf6', border: '1px solid #e0d3a8', borderRadius: '8px', padding: '10px 14px', marginBottom: '6px' }}
             >
               <span style={{ minWidth: 0 }}>
+                <span style={{ fontSize: '12px', color: '#7a6a3a', marginRight: '8px', fontVariantNumeric: 'tabular-nums' }}>#{r.sp_no}</span>
                 <span style={{ fontWeight: 600, fontSize: '14px' }}>{r.species}</span>
                 {r.common_name && r.common_name !== 'Unknown' && <span style={{ fontSize: '12px', color: '#9ca3af', marginLeft: '6px' }}>{r.common_name}</span>}
               </span>
