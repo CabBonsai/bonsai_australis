@@ -55,6 +55,7 @@ export default function DashboardNav({ overdueCount, promisingCount, loading }: 
         { label: 'Genus Browser', href: '/genus-browser', desc: 'Browse by genus' },
         { label: 'Research Search', href: '/research-search', desc: 'Search research notes' },
         { label: 'Review Queue', href: '/review', desc: 'Names to check' },
+        { label: 'Core Target', href: '/core-target', desc: 'Species to launch with', keywords: 'publish sell launch 300 500 progress' },
         { label: 'Data Gaps', href: '/data-gaps', desc: 'Species still to research' },
         { label: 'Bulk Edit', href: '/bulk-edit', desc: 'Edit many at once' },
         { label: 'Wishlist', href: '/wishlist', desc: 'Species you want' },
