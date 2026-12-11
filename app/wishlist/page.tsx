@@ -34,7 +34,7 @@ const inputStyle: React.CSSProperties = {
 const labelStyle: React.CSSProperties = { display: 'block', fontSize: '11px', color: '#6b7280', marginBottom: '3px' }
 
 type Supplier = { id: number; name: string; location: string | null; notes: string | null }
-type SpeciesRow = { sp_no: number; species: string; common_name: string | null; isVariant?: boolean }
+type SpeciesRow = { sp_no: number; species: string; common_name: string | null; isVariant?: boolean; oldName?: string }
 type WishlistItem = {
   id: number; supplier_id: number; sp_no: number | null; variant_sp_no: number | null; size_category: string
   price: number | null; notes: string | null; date_seen: string; status: string
@@ -97,8 +97,7 @@ export default function WishlistPage() {
       const [speciesRes, variantsRes] = await Promise.all([
         supabase
           .from('species')
-          .select('sp_no, species, common_name')
-          .eq('is_deprecated', false)
+          .select('sp_no, species, common_name, is_deprecated, canonical_sp_no')
           .or(`species.ilike.%${q}%,common_name.ilike.%${q}%`)
           .order('species', { ascending: true })
           .limit(30),
@@ -110,8 +109,25 @@ export default function WishlistPage() {
           .order('variant_name', { ascending: true })
           .limit(30),
       ])
-      const speciesResults: SpeciesRow[] = (speciesRes.data as any[] || [])
-        .map(s => ({ sp_no: s.sp_no, species: s.species, common_name: s.common_name }))
+      // Old names (deprecated synonyms) resolve to their accepted record so
+      // e.g. "Leptospermum laevigatum" offers Gaudium laevigatum.
+      const rawSpecies = (speciesRes.data as any[] || [])
+      const canonIds = Array.from(new Set(rawSpecies.filter(s => s.is_deprecated && s.canonical_sp_no).map(s => s.canonical_sp_no as number)))
+      const canonMap: Record<number, { species: string; common_name: string | null; is_deprecated: boolean }> = {}
+      if (canonIds.length > 0) {
+        const { data: canonData } = await supabase.from('species').select('sp_no, species, common_name, is_deprecated').in('sp_no', canonIds)
+        ;(canonData as any[] || []).forEach(c => { canonMap[c.sp_no] = c })
+      }
+      const seen = new Set<number>()
+      const speciesResults: SpeciesRow[] = []
+      for (const s of rawSpecies) {
+        if (!s.is_deprecated) {
+          if (!seen.has(s.sp_no)) { seen.add(s.sp_no); speciesResults.push({ sp_no: s.sp_no, species: s.species, common_name: s.common_name }) }
+        } else if (s.canonical_sp_no && canonMap[s.canonical_sp_no] && !canonMap[s.canonical_sp_no].is_deprecated) {
+          const c = canonMap[s.canonical_sp_no]
+          if (!seen.has(s.canonical_sp_no)) { seen.add(s.canonical_sp_no); speciesResults.push({ sp_no: s.canonical_sp_no, species: c.species, common_name: c.common_name, oldName: s.species }) }
+        }
+      }
       const variantResults: SpeciesRow[] = (variantsRes.data as any[] || [])
         .map(v => ({ sp_no: v.sp_no, species: v.variant_name, common_name: v.common_name, isVariant: true }))
       const merged = [...speciesResults, ...variantResults]
@@ -491,6 +507,9 @@ export default function WishlistPage() {
                 <input type="checkbox" checked={!!staged[sp.sp_no]} onChange={() => toggleStaged(sp)} style={{ width: '15px', height: '15px', flexShrink: 0 }} />
                 <span style={{ fontWeight: 600 }}>{sp.species}</span>
                 {sp.common_name && sp.common_name !== 'Unknown' && <span style={{ color: '#6b7280' }}>&mdash; {sp.common_name}</span>}
+                {sp.oldName && (
+                  <span style={{ fontSize: '10px', fontWeight: 700, background: '#fef3c7', color: '#92400e', padding: '1px 7px', borderRadius: '999px' }}>Was {sp.oldName}</span>
+                )}
                 {sp.isVariant && (
                   <span style={{ fontSize: '10px', fontWeight: 700, background: '#ede9fe', color: '#6d28d9', padding: '1px 7px', borderRadius: '999px' }}>Variant</span>
                 )}
