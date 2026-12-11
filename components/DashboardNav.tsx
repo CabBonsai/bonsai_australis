@@ -60,6 +60,7 @@ export default function DashboardNav({ overdueCount, promisingCount, loading }: 
         { label: 'Bulk Edit', href: '/bulk-edit', desc: 'Edit many at once' },
         { label: 'Wishlist', href: '/wishlist', desc: 'Species you want' },
         { label: 'Grower Notes', href: '/grower-notes', desc: 'Technique notes' },
+        { label: 'Grower Verdicts', href: '/grower-verdicts', desc: 'Suitable or not, with reasons', keywords: 'suitable not suitable bonus issue observations comments' },
       ],
     },
     {

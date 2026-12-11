@@ -9,14 +9,26 @@ const VERDICTS = ['Suitable', 'Not suitable', 'Bonus', 'Issue'];
 
 export async function GET(req: NextRequest) {
   const spNo = req.nextUrl.searchParams.get('sp_no');
-  if (!spNo) return NextResponse.json({ error: 'Missing sp_no' }, { status: 400 });
-  const { data, error } = await supabaseServer
+  let query = supabaseServer
     .from('grower_verdicts').select('*')
-    .eq('sp_no', spNo)
     .order('noted_on', { ascending: false })
     .order('id', { ascending: false });
+  if (spNo) query = query.eq('sp_no', spNo);
+  const { data, error } = await query;
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ data: data ?? [] });
+  const rows = data ?? [];
+  if (spNo) return NextResponse.json({ data: rows });
+  // Master list: attach species names
+  const nos = Array.from(new Set(rows.map(r => r.sp_no)));
+  const names: Record<number, { species: string; common_name: string | null }> = {};
+  for (let i = 0; i < nos.length; i += 200) {
+    const { data: sp } = await supabaseServer
+      .from('species').select('sp_no, species, common_name').in('sp_no', nos.slice(i, i + 200));
+    (sp ?? []).forEach(s => { names[s.sp_no] = { species: s.species, common_name: s.common_name }; });
+  }
+  return NextResponse.json({
+    data: rows.map(r => ({ ...r, species: names[r.sp_no]?.species ?? null, common_name: names[r.sp_no]?.common_name ?? null })),
+  });
 }
 
 export async function POST(req: NextRequest) {
