@@ -7,6 +7,7 @@ import { readCollection } from '@/lib/collectionRead'
 import { supabase } from '@/lib/supabase'
 import { uploadPhoto } from '@/lib/uploadPhoto'
 import VariantsSection from '@/components/VariantsSection'
+import GrowerVerdicts from '@/components/GrowerVerdicts'
 import SpeciesImageGallery from '@/components/SpeciesImageGallery'
 import { ASPECTS } from '@/lib/howToAspects'
 
@@ -1844,6 +1845,9 @@ export default function SpeciesDetail() {
           setSpecies(prev => ({ ...prev, reference_photo: url, reference_photo_attribution: attribution }))
         }}
       />
+      </Section>
+      <Section title="Grower Verdicts">
+        <GrowerVerdicts spNo={spNo as string} />
       </Section>
       <Section title="Variants">
         <VariantsSection spNo={spNo as string} />
