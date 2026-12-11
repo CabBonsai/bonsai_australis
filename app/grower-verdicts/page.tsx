@@ -13,6 +13,7 @@ type Row = {
   reason: string
   noted_on: string
   tree_ref: string | null
+  variant_name: string | null
 }
 
 const TAGS = ['Suitable', 'Not suitable', 'Bonus', 'Issue']
@@ -47,7 +48,7 @@ export default function GrowerVerdictsPage() {
   const needle = q.trim().toLowerCase()
   const shown = rows.filter(r =>
     (filter === 'all' || r.verdict === filter) &&
-    (!needle || `${r.species ?? ''} ${r.common_name ?? ''} ${r.reason} ${r.tree_ref ?? ''}`.toLowerCase().includes(needle))
+    (!needle || `${r.species ?? ''} ${r.variant_name ?? ''} ${r.common_name ?? ''} ${r.reason} ${r.tree_ref ?? ''}`.toLowerCase().includes(needle))
   )
 
   return (
@@ -89,7 +90,7 @@ export default function GrowerVerdictsPage() {
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                 <span style={{ fontSize: '15px', fontWeight: 600 }}>
-                  <span style={{ fontSize: '12px', color: '#7a6a3a', marginRight: '6px' }}>#{r.sp_no}</span>{r.species ?? 'Unknown species'}
+                  <span style={{ fontSize: '12px', color: '#7a6a3a', marginRight: '6px' }}>#{r.sp_no}</span>{r.species ?? 'Unknown species'}{r.variant_name ? <span style={{ fontWeight: 400, color: '#6b6b5a' }}> · {r.variant_name}</span> : null}
                 </span>
                 <span style={{ background: COLOURS[r.verdict]?.bg, color: COLOURS[r.verdict]?.fg, borderRadius: '999px', padding: '3px 10px', fontSize: '13px', fontWeight: 600 }}>{r.verdict}</span>
               </div>
