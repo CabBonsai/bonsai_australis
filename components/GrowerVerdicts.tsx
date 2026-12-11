@@ -12,7 +12,11 @@ type Verdict = {
   reason: string
   noted_on: string
   tree_ref: string | null
+  variant_sp_no: number | null
+  variant_name: string | null
 }
+
+type VariantOpt = { sp_no: number; variant_name: string }
 
 const TAGS: Verdict['verdict'][] = ['Suitable', 'Not suitable', 'Bonus', 'Issue']
 const COLOURS: Record<string, { bg: string; fg: string }> = {
@@ -29,7 +33,18 @@ export default function GrowerVerdicts({ spNo }: { spNo: string | number }) {
   const [verdict, setVerdict] = useState<Verdict['verdict']>('Suitable')
   const [reason, setReason] = useState('')
   const [treeRef, setTreeRef] = useState('')
+  const [variants, setVariants] = useState<VariantOpt[]>([])
+  const [variantNo, setVariantNo] = useState('')
   const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    fetch(`/api/variants?parent_sp_no=${spNo}`)
+      .then(r => r.json().catch(() => []))
+      .then(d => { if (!cancelled && Array.isArray(d)) setVariants(d.filter((v: VariantOpt & { is_deprecated?: boolean }) => !v.is_deprecated)) })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [spNo])
 
   const load = useCallback(async () => {
     const res = await fetch(`/api/grower-verdicts?sp_no=${spNo}`)
@@ -58,12 +73,12 @@ export default function GrowerVerdicts({ spNo }: { spNo: string | number }) {
     const res = await fetch('/api/grower-verdicts', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sp_no: Number(spNo), verdict, reason, tree_ref: treeRef }),
+      body: JSON.stringify({ sp_no: Number(spNo), verdict, reason, tree_ref: treeRef, variant_sp_no: variantNo || null }),
     })
     const json = await res.json().catch(() => ({}))
     setSaving(false)
     if (!res.ok) { setError(json.error || `Request failed (${res.status})`); return }
-    setReason(''); setTreeRef(''); setError(null)
+    setReason(''); setTreeRef(''); setVariantNo(''); setError(null)
     load()
   }
 
@@ -95,6 +110,14 @@ export default function GrowerVerdicts({ spNo }: { spNo: string | number }) {
             >{t}</button>
           ))}
         </div>
+        <select
+          value={variantNo}
+          onChange={e => setVariantNo(e.target.value)}
+          style={{ width: '100%', border: '1px solid #ccc', borderRadius: '8px', padding: '8px', fontSize: '15px', background: '#fff' }}
+        >
+          <option value="">Applies to: whole species</option>
+          {variants.map(v => <option key={v.sp_no} value={v.sp_no}>Variation / cultivar: {v.variant_name}</option>)}
+        </select>
         <textarea
           value={reason}
           onChange={e => setReason(e.target.value)}
@@ -125,7 +148,7 @@ export default function GrowerVerdicts({ spNo }: { spNo: string | number }) {
         <div key={v.id} style={{ border: '1px solid #ded4bd', borderRadius: '10px', padding: '10px 12px', background: '#fff' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
             <span style={{ background: COLOURS[v.verdict]?.bg, color: COLOURS[v.verdict]?.fg, borderRadius: '999px', padding: '3px 10px', fontSize: '13px', fontWeight: 600 }}>{v.verdict}</span>
-            <span style={{ fontSize: '12px', color: '#8a8a7a' }}>{v.noted_on}{v.tree_ref ? ` · ${v.tree_ref}` : ''}</span>
+            <span style={{ fontSize: '12px', color: '#8a8a7a' }}>{v.variant_name ? `${v.variant_name} · ` : ''}{v.noted_on}{v.tree_ref ? ` · ${v.tree_ref}` : ''}</span>
           </div>
           <div style={{ marginTop: '6px', fontSize: '15px', whiteSpace: 'pre-wrap' }}>{v.reason}</div>
           <button type="button" onClick={() => remove(v.id)} style={{ marginTop: '6px', background: 'none', border: 'none', color: '#8a2a1f', fontSize: '12px', cursor: 'pointer', padding: 0 }}>Delete</button>
