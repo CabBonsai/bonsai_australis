@@ -59,11 +59,14 @@ type PMRow = {
   exposure_variable_e: string | null
   exposure_variable_f: string | null
   exposure_full_shade: string | null
+  seq_notes: string | null
+  national_notes: string | null
 }
 
 export default function PlacementPlotterPage() {
   const [pmRows, setPmRows] = useState<PMRow[]>([])
   const [pmLoading, setPmLoading] = useState(true)
+  const [openRow, setOpenRow] = useState<PMRow | null>(null)
 
   const [image, setImage] = useState<HTMLImageElement | null>(null)
   const [fileName, setFileName] = useState<string>('')
@@ -83,7 +86,7 @@ export default function PlacementPlotterPage() {
     ;(async () => {
       const { data, error } = await supabase
         .from('placement_matrix')
-        .select('sp_no, species, exposure_full_sun, exposure_morning_sun, exposure_dappled_shade, exposure_full_sun_windy, exposure_variable_e, exposure_variable_f, exposure_full_shade')
+        .select('sp_no, species, exposure_full_sun, exposure_morning_sun, exposure_dappled_shade, exposure_full_sun_windy, exposure_variable_e, exposure_variable_f, exposure_full_shade, seq_notes, national_notes')
         .order('species')
       if (!error && data) {
         const rows = data as PMRow[]
@@ -571,7 +574,7 @@ export default function PlacementPlotterPage() {
               </thead>
               <tbody>
                 {pmRows.map((r, i) => (
-                  <tr key={r.sp_no} style={{ background: i % 2 ? '#FBF7EC' : 'white' }}>
+                  <tr key={r.sp_no} onClick={() => setOpenRow(r)} style={{ background: i % 2 ? '#FBF7EC' : 'white', cursor: 'pointer' }}>
                     <td style={{ ...tdStyle, textAlign: 'left', fontWeight: 600 }}>
                       {r.species}
                       {r.common_name && <div style={{ fontWeight: 400, fontSize: '11px', color: '#8a7f5f' }}>{r.common_name}</div>}
@@ -590,6 +593,49 @@ export default function PlacementPlotterPage() {
           </div>
         )}
       </section>
+
+      {openRow && (
+        <div
+          onClick={() => setOpenRow(null)}
+          style={{ position: 'fixed', inset: 0, background: 'rgba(43,38,32,0.55)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '8px' }}
+        >
+          <div
+            onClick={e => e.stopPropagation()}
+            style={{ background: 'white', borderRadius: '12px', width: '100%', maxWidth: '640px', maxHeight: '96vh', overflowY: 'auto', padding: '12px 14px', fontSize: '12px', lineHeight: 1.35, color: '#2b2620' }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '6px' }}>
+              <div>
+                <div style={{ fontSize: '15px', fontWeight: 700 }}>{openRow.species}</div>
+                {openRow.common_name && <div style={{ fontSize: '11px', color: '#8a7f5f' }}>{openRow.common_name}</div>}
+              </div>
+              <button onClick={() => setOpenRow(null)} style={{ fontSize: '13px', border: '1.5px solid #e2dac2', background: 'white', borderRadius: '6px', padding: '4px 10px', cursor: 'pointer' }}>Close</button>
+            </div>
+            {([
+              ['A', 'Full sun', openRow.exposure_full_sun],
+              ['B', 'Morning sun', openRow.exposure_morning_sun],
+              ['C', 'Dappled shade', openRow.exposure_dappled_shade],
+              ['D', 'Full sun, windy', openRow.exposure_full_sun_windy],
+              ['E', 'Variable, cold drainage', openRow.exposure_variable_e],
+              ['F', 'Variable, sheltered', openRow.exposure_variable_f],
+              ['G', 'Full shade', openRow.exposure_full_shade],
+            ] as [string, string, string | null][]).map(([l, label, v]) => (
+              <div key={l} style={{ display: 'flex', gap: '6px', padding: '3px 0', borderTop: '1px solid #e2dac2' }}>
+                <div style={{ width: '112px', flexShrink: 0, fontWeight: 700 }}>{l} {label}</div>
+                <div>{v || '—'}</div>
+              </div>
+            ))}
+            {openRow.seq_notes && (
+              <div style={{ borderTop: '1px solid #e2dac2', padding: '4px 0' }}><b>SEQ notes: </b>{openRow.seq_notes}</div>
+            )}
+            {openRow.national_notes && (
+              <div style={{ borderTop: '1px solid #e2dac2', padding: '4px 0' }}><b>National notes: </b>{openRow.national_notes}</div>
+            )}
+            <div style={{ borderTop: '1px solid #e2dac2', paddingTop: '6px' }}>
+              <Link href={`/species/${openRow.sp_no}`} style={{ color: '#2563eb', fontSize: '12px' }}>Open full species page</Link>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
