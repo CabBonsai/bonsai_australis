@@ -101,6 +101,7 @@ export default function SoilMixesPage() {
   const [draft, setDraft] = useState<Draft>(EMPTY)
   const [saving, setSaving] = useState(false)
   const [showArchived, setShowArchived] = useState(false)
+  const [openIds, setOpenIds] = useState<Set<string>>(new Set())
 
   useEffect(() => {
     load()
@@ -181,7 +182,17 @@ export default function SoilMixesPage() {
     load()
   }
 
+  function toggleOpen(id: string) {
+    setOpenIds((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
   const visible = mixes.filter((m) => showArchived || !m.archived)
+  const allOpen = visible.length > 0 && visible.every((m) => openIds.has(m.id))
   const archivedCount = mixes.filter((m) => m.archived).length
 
   const form = (
@@ -268,6 +279,14 @@ export default function SoilMixesPage() {
         >
           + New mix
         </button>
+        {visible.length > 1 && (
+          <button
+            onClick={() => setOpenIds(allOpen ? new Set() : new Set(visible.map((m) => m.id)))}
+            style={smallBtn}
+          >
+            {allOpen ? 'Collapse all' : 'Expand all'}
+          </button>
+        )}
         {archivedCount > 0 && (
           <label style={{ fontSize: '14px', color: '#6b6248', display: 'flex', alignItems: 'center', gap: '6px' }}>
             <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />
@@ -291,12 +310,21 @@ export default function SoilMixesPage() {
             key={m.id}
             style={{ border: '1px solid #e2dac2', borderRadius: '12px', padding: '16px 18px', marginBottom: '14px', background: m.archived ? '#f6f4ec' : '#fffefb', opacity: m.archived ? 0.8 : 1 }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', alignItems: 'baseline', flexWrap: 'wrap' }}>
-              <h2 style={{ margin: 0, fontSize: '20px' }}>{m.name}</h2>
-              <span style={{ fontSize: '12px', fontWeight: 700, color: '#3f5228', background: '#f3f7ea', border: '1px solid #cdd9b4', borderRadius: '6px', padding: '2px 8px' }}>
+            <button
+              onClick={() => toggleOpen(m.id)}
+              aria-expanded={openIds.has(m.id)}
+              style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', alignItems: 'center', width: '100%', background: 'none', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left', color: 'inherit', fontFamily: 'inherit' }}
+            >
+              <span style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+                <span aria-hidden="true" style={{ fontSize: '14px', color: '#8a7f5f', width: '14px' }}>{openIds.has(m.id) ? '▾' : '▸'}</span>
+                <span style={{ fontSize: '20px', fontWeight: 700 }}>{m.name}</span>
+              </span>
+              <span style={{ fontSize: '12px', fontWeight: 700, color: '#3f5228', background: '#f3f7ea', border: '1px solid #cdd9b4', borderRadius: '6px', padding: '2px 8px', whiteSpace: 'nowrap' }}>
                 {m.archived ? 'Archived' : m.status}
               </span>
-            </div>
+            </button>
+            {openIds.has(m.id) && (
+              <div>
             {m.recipe && <p style={{ margin: '10px 0 4px', fontSize: '16px', fontWeight: 600 }}>{m.recipe}</p>}
             {m.organic_percent && <p style={{ margin: '0 0 8px', fontSize: '14px', color: '#6b6248' }}>Organic: {m.organic_percent}</p>}
             {m.intended_for && <p style={{ margin: '6px 0', fontSize: '14px' }}><strong>Use for:</strong> {m.intended_for}</p>}
@@ -325,6 +353,8 @@ export default function SoilMixesPage() {
                 <button onClick={() => remove(m)} style={{ ...smallBtn, color: '#8a1c1c' }}>Delete</button>
               )}
             </div>
+              </div>
+            )}
           </div>
         )
       )}
