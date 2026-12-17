@@ -9,7 +9,8 @@
 
 export type AspectRow = { label: string; field: string };
 export type AspectSource = { table: string; rows: AspectRow[] };
-export type Aspect = { id: string; title: string; sources: AspectSource[] };
+// topicOnly: listed only for species that have a written topic guide (topic_guides) or species guide for it.
+export type Aspect = { id: string; title: string; sources: AspectSource[]; topicOnly?: boolean };
 
 export const ASPECTS: Aspect[] = [
   {
@@ -176,6 +177,12 @@ export const ASPECTS: Aspect[] = [
         ],
       },
     ],
+  },
+  {
+    id: 'rootpruning',
+    title: 'Root Pruning',
+    topicOnly: true,
+    sources: [],
   },
 ];
 

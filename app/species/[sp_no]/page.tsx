@@ -1465,9 +1465,9 @@ export default function SpeciesDetail() {
           <div style={{display:'flex',alignItems:'center',gap:'12px',flexWrap:'wrap'}}>
             <select value={howToTask} onChange={e => setHowToTask(e.target.value)} style={{fontSize:'14px',padding:'8px 10px',borderRadius:'8px',border:'1px solid #cfdcb0',background:'#fffefb'}}>
               <option value="all">Full guide (all tasks)</option>
-              {ASPECTS.map(a => <option key={a.id} value={a.id}>{a.title}{howToGuides.includes(a.id) ? ' (full guide)' : ''}</option>)}
+              {ASPECTS.filter(a => !a.topicOnly || howToGuides.includes(a.id)).map(a => <option key={a.id} value={a.id}>{a.title}{howToGuides.includes(a.id) ? ' (full guide)' : ''}</option>)}
             </select>
-            <a href={`/api/how-to-sheet/pdf?sp_no=${species?.sp_no}&aspects=${howToTask === 'all' ? ASPECTS.map(a => a.id).join(',') : howToTask}`} style={{display:'inline-block',fontSize:'13px',background:'#3f5228',color:'#fdfaf3',padding:'9px 16px',borderRadius:'8px',textDecoration:'none',fontWeight:600}}>
+            <a href={`/api/how-to-sheet/pdf?sp_no=${species?.sp_no}&aspects=${howToTask === 'all' ? ASPECTS.filter(a => !a.topicOnly || howToGuides.includes(a.id)).map(a => a.id).join(',') : howToTask}`} style={{display:'inline-block',fontSize:'13px',background:'#3f5228',color:'#fdfaf3',padding:'9px 16px',borderRadius:'8px',textDecoration:'none',fontWeight:600}}>
               Download PDF
             </a>
           </div>
