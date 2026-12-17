@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
 
   const { data: sp, error: spErr } = await supabaseServer
     .from('species')
-    .select('sp_no, species, common_name')
+    .select('sp_no, species, common_name, species_genus')
     .eq('sp_no', spNo)
     .maybeSingle();
   if (spErr || !sp) return NextResponse.json({ error: 'Species not found' }, { status: 404 });
@@ -37,6 +37,13 @@ export async function GET(request: NextRequest) {
   const guides: Record<string, string> = {};
   const { data: gs } = await supabaseServer.from('care_guides').select('task, body_md').eq('sp_no', spNo).in('task', aspectIds);
   for (const g of gs ?? []) guides[g.task as string] = g.body_md as string;
+
+  // Topic guides apply to every species in a genus; a species-specific guide for the same task wins.
+  const genus = (sp as { species_genus?: string | null }).species_genus ?? '';
+  if (genus) {
+    const { data: tg } = await supabaseServer.from('topic_guides').select('task, body_md').contains('genera', [genus]).in('task', aspectIds);
+    for (const g of tg ?? []) if (!guides[g.task as string]) guides[g.task as string] = g.body_md as string;
+  }
 
   try {
     const origin = process.env.PDF_RENDER_ORIGIN || request.nextUrl.origin;
