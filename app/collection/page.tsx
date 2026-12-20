@@ -71,6 +71,11 @@ function CollectionPageInner() {
     () => (searchParams.get('overdue') === '1' ? 'overdue' : 'all')
   )
 
+  // Deceased trees stay in the collection but are hidden by default. The
+  // "Deceased" filter below shows them (the URL carries deceased=1 so the view
+  // is shareable like the other filters).
+  const [showDeceased, setShowDeceased] = useState(() => searchParams.get('deceased') === '1')
+
   useEffect(() => { fetchTrees() }, [])
 
   // Keep the URL query string in sync with the current view so it's always
@@ -84,9 +89,10 @@ function CollectionPageInner() {
     if (filterOrigin !== 'all') qs.set('origin', filterOrigin)
     if (filterFrost !== 'all') qs.set('frost', filterFrost)
     if (filterOverdue !== 'all') qs.set('overdue', '1')
+    if (showDeceased) qs.set('deceased', '1')
     const query = qs.toString()
     router.replace(query ? `/collection?${query}` : '/collection', { scroll: false })
-  }, [search, groupBy, filterGenus, filterOrigin, filterFrost, filterOverdue])
+  }, [search, groupBy, filterGenus, filterOrigin, filterFrost, filterOverdue, showDeceased])
 
   useEffect(() => {
     if (!showAddModal) {
@@ -301,7 +307,12 @@ function CollectionPageInner() {
     return (origin || '').toLowerCase().includes('australia')
   }
 
+  function isDeceased(t: any) {
+    return ['Deceased', 'Dead'].includes(t.status) || ['Deceased', 'Dead'].includes(t.health_status) || t.location === 'Deceased'
+  }
+
   const filtered = trees.filter(t => {
+    if (!showDeceased && isDeceased(t)) return false
     const matchesSearch = !search.trim() ||
       (t.display_name || '').toLowerCase().includes(search.toLowerCase()) ||
       (t.tree_name || '').toLowerCase().includes(search.toLowerCase()) ||
@@ -321,7 +332,7 @@ function CollectionPageInner() {
     return matchesSearch && matchesGenus && matchesOrigin && matchesFrost && matchesOverdue
   })
 
-  const activeFilterCount = (filterGenus ? 1 : 0) + (filterOrigin !== 'all' ? 1 : 0) + (filterFrost !== 'all' ? 1 : 0) + (filterOverdue !== 'all' ? 1 : 0)
+  const activeFilterCount = (filterGenus ? 1 : 0) + (filterOrigin !== 'all' ? 1 : 0) + (filterFrost !== 'all' ? 1 : 0) + (filterOverdue !== 'all' ? 1 : 0) + (showDeceased ? 1 : 0)
 
   // Group the filtered list either by species (alphabetical, default) or by
   // physical location (for walking the garden with a specific area in mind).
@@ -379,6 +390,7 @@ function CollectionPageInner() {
     if (filterOrigin !== 'all') qs.set('origin', filterOrigin)
     if (filterFrost !== 'all') qs.set('frost', filterFrost)
     if (filterOverdue !== 'all') qs.set('overdue', '1')
+    if (showDeceased) qs.set('deceased', '1')
     const query = qs.toString()
     const backUrl = query ? `/collection?${query}` : '/collection'
     try {
@@ -387,7 +399,7 @@ function CollectionPageInner() {
       // sessionStorage can throw in rare private-browsing edge cases -- Next/Previous
       // and Back just fall back to their defaults on the detail page if this fails.
     }
-  }, [grouped, loading, search, groupBy, filterGenus, filterOrigin, filterFrost, filterOverdue])
+  }, [grouped, loading, search, groupBy, filterGenus, filterOrigin, filterFrost, filterOverdue, showDeceased])
 
   const healthColor: Record<string, string> = {
     'Excellent': '#16a34a', 'Good': '#65a30d', 'Stressed': '#d97706',
@@ -604,9 +616,29 @@ function CollectionPageInner() {
             </div>
           </div>
 
+          <div>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: '#6b7280', marginBottom: '6px' }}>Deceased trees</label>
+            <div style={{ display: 'flex', gap: '6px' }}>
+              {([false, true] as const).map(opt => (
+                <button
+                  key={String(opt)}
+                  onClick={() => setShowDeceased(opt)}
+                  style={{
+                    border: '1px solid ' + (showDeceased === opt ? '#16a34a' : '#e2e8f0'),
+                    background: showDeceased === opt ? '#16a34a' : '#fff',
+                    color: showDeceased === opt ? '#fff' : '#374151',
+                    borderRadius: '6px', padding: '6px 12px', fontSize: '13px', cursor: 'pointer'
+                  }}
+                >
+                  {opt ? 'Show' : 'Hide'}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {activeFilterCount > 0 && (
             <button
-              onClick={() => { setFilterGenus(''); setFilterOrigin('all'); setFilterFrost('all'); setFilterOverdue('all') }}
+              onClick={() => { setFilterGenus(''); setFilterOrigin('all'); setFilterFrost('all'); setFilterOverdue('all'); setShowDeceased(false) }}
               style={{ alignSelf: 'flex-end', background: 'none', border: 'none', color: '#dc2626', fontSize: '13px', cursor: 'pointer', textDecoration: 'underline' }}
             >
               Clear filters
