@@ -81,6 +81,18 @@ const TOPICS: { id: string; label: string; sources: { table: string; fields: str
     ],
   },
   {
+    // Gathers every back-budding field in one place: the score and notes, the care-guide advice,
+    // the advanced/expert procedures and the old-wood pruning notes.
+    id: 'back_budding',
+    label: 'Back Budding',
+    sources: [
+      { table: 'bonsai_suitability', fields: ['back_budding_ability', 'back_budding_notes', 'needs_verification', 'data_source'] },
+      { table: 'care_guide', fields: ['promote_back_budding', 'research_status', 'data_source', 'needs_verification'] },
+      { table: 'advanced_expert', fields: ['backbudding_notes', 'research_status', 'data_source', 'needs_verification'] },
+      { table: 'pruning_protocols', fields: ['old_wood_management', 'apical_management_strategy', 'research_status', 'data_source', 'needs_verification'] },
+    ],
+  },
+  {
     // Gathers everything about building structure while the plant is still very young (tubestock
     // to first training pot): when to start wiring and pruning, how fast it grows, how well it
     // takes a bend, and its trunk movement potential. These fields also appear under Wiring,
