@@ -160,9 +160,9 @@ export default function GalleryAdmin() {
                         className="w-full flex items-center gap-3 border rounded-lg p-3 text-left"
                       >
                         {thumb ? (
-                          <img src={thumb} alt="" style={{ width: 56, height: 56, objectFit: 'cover', borderRadius: 8 }} />
+                          <img src={thumb} alt="" style={{ width: 84, height: 84, objectFit: 'cover', borderRadius: 8, flexShrink: 0 }} />
                         ) : (
-                          <div style={{ width: 56, height: 56, background: '#f1f5f9', borderRadius: 8 }} />
+                          <div style={{ width: 84, height: 84, background: '#f1f5f9', borderRadius: 8, flexShrink: 0 }} />
                         )}
                         <div className="flex-1">
                           <p className="font-medium text-sm">
