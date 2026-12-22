@@ -66,6 +66,8 @@ export default function WishlistPage() {
 
   const [wishlist, setWishlist] = useState<WishlistItem[]>([])
   const [speciesMap, setSpeciesMap] = useState<Record<number, SpeciesRow>>({})
+  // Living plants already held, keyed by sp_no or variant sp_no. null = not loaded.
+  const [owned, setOwned] = useState<Record<number, { collection: number; tubestock: number; total: number }> | null>(null)
   const [filterSupplierId, setFilterSupplierId] = useState<number | 'all'>('all')
   const [filterUrgency, setFilterUrgency] = useState<string>('all')
   const [viewMode, setViewMode] = useState<'supplier' | 'species'>('supplier')
@@ -155,6 +157,9 @@ export default function WishlistPage() {
     const wishlistRes = await fetch('/api/wishlist-items')
     const wishlistData = wishlistRes.ok ? await wishlistRes.json() : []
     setWishlist(wishlistData || [])
+
+    const ownedRes = await fetch('/api/owned-counts')
+    setOwned(ownedRes.ok ? await ownedRes.json() : null)
 
     // Each wishlist row has exactly one of sp_no / variant_sp_no set — resolve
     // whichever is present to a single lookup key.
@@ -340,6 +345,8 @@ export default function WishlistPage() {
   function renderItemCard(item: WishlistItem, opts: { showSpecies: boolean; showSupplier: boolean; isCheapest?: boolean }) {
     const sp = speciesMap[keyOf(item)]
     const supplier = supplierMap[item.supplier_id]
+    const held = owned ? (owned[keyOf(item)] || { collection: 0, tubestock: 0, total: 0 }) : null
+    const heldLabel = held ? `You have ${held.total}: ${held.collection} in collection, ${held.tubestock} in tubestock` : ''
     return (
       <div key={item.id} style={{ background: '#fff', border: opts.isCheapest ? '1.5px solid #16a34a' : '1px solid #e2e8f0', borderRadius: '10px', padding: '12px 14px', marginBottom: '8px' }}>
         {editingItemId === item.id ? (
@@ -412,9 +419,23 @@ export default function WishlistPage() {
               {opts.showSupplier && (supplier ? supplier.name : 'Unknown supplier')}{opts.showSupplier ? ' \u00b7 ' : ''}{item.size_category}{item.price !== null ? ` \u00b7 $${item.price}` : ''} &middot; seen {item.date_seen}
             </p>
             {item.notes && <p style={{ fontSize: '12px', color: '#6b7280', margin: '4px 0 0', fontStyle: 'italic' }}>{item.notes}</p>}
-            <div style={{ display: 'flex', gap: '10px', marginTop: '8px' }}>
+            <div style={{ display: 'flex', gap: '10px', marginTop: '8px', alignItems: 'flex-end' }}>
               <button onClick={() => openEditor(item)} style={{ background: 'none', border: 'none', color: '#2563eb', fontSize: '11px', cursor: 'pointer', padding: 0 }}>Edit</button>
               <button onClick={() => handleDeleteItem(item.id)} style={{ background: 'none', border: 'none', color: '#dc2626', fontSize: '11px', cursor: 'pointer', padding: 0 }}>Delete</button>
+              {held && (
+                <span
+                  role="img"
+                  aria-label={heldLabel}
+                  title={heldLabel}
+                  style={{
+                    marginLeft: 'auto', minWidth: '26px', height: '26px', padding: '0 7px', boxSizing: 'border-box',
+                    display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '13px',
+                    fontSize: '13px', fontWeight: 700,
+                    background: held.total > 0 ? '#16a34a' : '#f1f5f9', color: held.total > 0 ? '#fff' : '#6b7280',
+                  }}>
+                  {held.total}
+                </span>
+              )}
             </div>
           </div>
         )}
@@ -428,7 +449,7 @@ export default function WishlistPage() {
     <main style={{ maxWidth: '900px', width: '100%', margin: '0 auto', padding: '16px', boxSizing: 'border-box' }}>
       <a href="/" style={{ fontSize: '13px', color: '#6b7280', textDecoration: 'none' }}>&larr; Home</a>
       <h1 style={{ fontSize: '24px', fontWeight: '700', margin: '8px 0 4px' }}>Wishlist</h1>
-      <p style={{ fontSize: '13px', color: '#6b7280', margin: '0 0 20px' }}>Track plants you've seen at nurseries — by supplier, species, size, and price.</p>
+      <p style={{ fontSize: '13px', color: '#6b7280', margin: '0 0 20px' }}>Track plants you've seen at nurseries — by supplier, species, size, and price. The number in the corner of each plant is how many you already have in your collection and tubestock.</p>
 
       {/* SUPPLIER SELECT / ADD */}
       <div style={{ background: '#f9fafb', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '14px', marginBottom: '16px' }}>
