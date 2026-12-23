@@ -488,6 +488,7 @@ export default function VariantsSection({ spNo }: { spNo: string | number }) {
       .from('variants')
       .select('*')
       .eq('parent_sp_no', spNo)
+      .not('is_deprecated', 'is', true)
 
     const rows = variantRows || []
     setVariants(rows)
