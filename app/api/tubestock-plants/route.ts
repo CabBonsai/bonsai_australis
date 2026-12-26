@@ -6,7 +6,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseServer } from '@/lib/supabaseServer'
 
-const EDITABLE = ['location', 'pot_type', 'height_mm', 'notes', 'photo_url', 'drive_folder_url', 'status', 'planted_date']
+const EDITABLE = ['location', 'pot_type', 'height_mm', 'notes', 'photo_url', 'drive_folder_url', 'status', 'planted_date', 'feed_log']
 
 const fail = (message: string, status = 500) => NextResponse.json({ error: message }, { status })
 
