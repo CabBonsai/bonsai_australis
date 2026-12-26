@@ -26,15 +26,15 @@
 const MAX_DIMENSION = 1920 // px, longest side -- plenty for web display and printed care sheets
 const JPEG_QUALITY = 0.82
 
-async function compressImage(file: File): Promise<File> {
+async function compressImage(file: File, maxDimension: number = MAX_DIMENSION): Promise<File> {
   // Skip compression for anything already small, or non-image files (shouldn't
   // happen given the <input accept="image/*"> callers, but be defensive).
-  if (!file.type.startsWith('image/') || file.size < 1_000_000) {
+  if (!file.type.startsWith('image/') || file.size < (maxDimension < MAX_DIMENSION ? 300_000 : 1_000_000)) {
     return file
   }
 
   const bitmap = await createImageBitmap(file)
-  const scale = Math.min(1, MAX_DIMENSION / Math.max(bitmap.width, bitmap.height))
+  const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height))
   const targetW = Math.round(bitmap.width * scale)
   const targetH = Math.round(bitmap.height * scale)
 
@@ -76,9 +76,10 @@ async function parseResponseSafely(res: Response): Promise<{ error?: string; pub
 export async function uploadPhoto(
   file: File,
   bucket: 'species-photos' | 'tree-photos',
-  pathPrefix?: string
+  pathPrefix?: string,
+  maxDimension?: number
 ): Promise<string> {
-  const uploadFile = await compressImage(file)
+  const uploadFile = await compressImage(file, maxDimension)
 
   const ext = uploadFile.type === 'image/jpeg' ? 'jpg' : (uploadFile.name.split('.').pop() || 'jpg')
   const filename = `${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`

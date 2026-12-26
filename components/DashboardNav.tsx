@@ -37,7 +37,8 @@ export default function DashboardNav({ overdueCount, promisingCount, loading }: 
       title: 'My Collection',
       tiles: [
         { label: 'My Collection', href: '/collection', desc: 'Your trees', keywords: 'trees bonsai' },
-        { label: 'Tubestock', href: '/tubestock-admin', desc: 'Young plants and trials', keywords: 'seedlings' },
+        { label: 'Tubestock', href: '/tubestock-collection', desc: 'Every young plant, by location', keywords: 'seedlings pods research' },
+        { label: 'Old Tubestock Records', href: '/tubestock-admin', desc: 'Earlier batch list' },
         { label: 'Research Projects', href: '/research-projects', desc: 'Research pods and journals', keywords: 'pods' },
         { label: 'Placement Plotter', href: '/placement-plotter', desc: 'Where trees sit' },
         { label: 'Watering Zones', href: '/watering-zones', desc: 'Water and misting plan' },
