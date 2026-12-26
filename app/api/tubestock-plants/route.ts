@@ -30,6 +30,8 @@ export async function GET(req: NextRequest) {
   const id = req.nextUrl.searchParams.get('id')
   let query = supabaseServer.from('tubestock_plants').select('*').order('tag')
   if (id) query = query.eq('id', id)
+  const spNo = Number(req.nextUrl.searchParams.get('sp_no'))
+  if (spNo) query = query.or(`sp_no.eq.${spNo},variant_sp_no.eq.${spNo}`)
 
   const [plantsRes, locRes] = await Promise.all([
     query,

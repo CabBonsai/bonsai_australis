@@ -279,9 +279,9 @@ export default function SpeciesDetail() {
         supabase.from('propagation').select('*').eq('sp_no', spNo).single(),
         supabase.from('taper_movement').select('*').eq('sp_no', spNo).single(),
         supabase.from('tubestock_development').select('*').eq('sp_no', spNo).single(),
-        fetch(`/api/tubestock?sp_no=${spNo}`).then(async r => {
+        fetch(`/api/tubestock-plants?sp_no=${spNo}`).then(async r => {
           const json = await r.json()
-          return r.ok ? { data: json, error: null } : { data: null, error: { message: json.error } }
+          return r.ok ? { data: json.plants, error: null } : { data: null, error: { message: json.error } }
         }),
         supabase.from('seasonal_maintenance').select('*').eq('sp_no', spNo).single(),
         supabase.from('advanced_expert').select('*').eq('sp_no', spNo).single(),
@@ -1523,10 +1523,10 @@ export default function SpeciesDetail() {
           </p>
           <div style={{display:'flex',flexWrap:'wrap',gap:'8px'}}>
             {tubestockInv.map((t: any) => (
-              <a key={t.id} href={`/tubestock-admin?id=${t.id}`} style={{display:'block',background:'#fffefb',border:'1px solid #e2dac2',borderRadius:'8px',padding:'6px 12px',textDecoration:'none',color:'#2b2620',fontSize:'13px',fontWeight:600}}>
-                {t.tubestock_number || `Batch #${t.id}`}
+              <a key={t.id} href={`/tubestock-collection?id=${t.id}`} style={{display:'block',background:'#fffefb',border:'1px solid #e2dac2',borderRadius:'8px',padding:'6px 12px',textDecoration:'none',color:'#2b2620',fontSize:'13px',fontWeight:600}}>
+                {t.tag}
                 <span style={{fontWeight:400,color:'#8a7f5f',marginLeft:'6px'}}>
-                  Qty {t.quantity} &middot; {t.status}
+                  {t.location ? `${t.location} · ` : ''}{t.status}
                 </span>
               </a>
             ))}

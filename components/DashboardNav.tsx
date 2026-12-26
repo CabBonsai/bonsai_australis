@@ -38,8 +38,6 @@ export default function DashboardNav({ overdueCount, promisingCount, loading }: 
       tiles: [
         { label: 'My Collection', href: '/collection', desc: 'Your trees', keywords: 'trees bonsai' },
         { label: 'Tubestock', href: '/tubestock-collection', desc: 'Every young plant, by location', keywords: 'seedlings pods research' },
-        { label: 'Old Tubestock Records', href: '/tubestock-admin', desc: 'Earlier batch list' },
-        { label: 'Research Projects', href: '/research-projects', desc: 'Research pods and journals', keywords: 'pods' },
         { label: 'Placement Plotter', href: '/placement-plotter', desc: 'Where trees sit' },
         { label: 'Watering Zones', href: '/watering-zones', desc: 'Water and misting plan' },
         { label: 'Fertiliser Walk', href: '/fertiliser-walk', desc: 'Feeding round', keywords: 'feed' },
