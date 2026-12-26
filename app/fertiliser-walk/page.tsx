@@ -3,15 +3,15 @@
 // app/fertiliser-walk/page.tsx
 //
 // Phone walk-round for feeding plants. Pick the fertiliser in the bucket and
-// the page lists every tree (T#) and tubestock batch (TS#) last fed with it,
+// the page lists every tree (T#) and tubestock plant (TS#/#) last fed with it,
 // grouped by location. Tap a plant when it has been fed:
 //   - trees: writes fertiliser_used + last_fertilised on the collection row
 //     (PATCH /api/collection, same route the rest of the admin app uses)
-//   - tubestock: appends a dated line to growing_on_notes
-//     (PATCH /api/tubestock) -- tubestock has no fertiliser date column
+//   - tubestock: appends a dated line to the plant's feed_log
+//     (PATCH /api/tubestock-plants)
 // Tap a plant marked Done to undo it.
 //
-// Pick "All plants (show all)" in the first dropdown to list every tree and tubestock batch with its last feed,
+// Pick "All plants (show all)" in the first dropdown to list every tree and tubestock plant with its last feed,
 // whatever it was fed with. "Longest since fed first" under Sort then shows what has gone longest.
 //
 // Species with a feeding interval set (fertilisation.feed_interval_days, e.g. 56 for
@@ -30,7 +30,7 @@ type Product = { key: string; label: string; write: string; re: RegExp | null }
 type Plant = {
   key: string // 'T151' or 'TS0003'
   kind: 'tree' | 'tube'
-  id: string | number // collection_id (uuid) or tubestock id
+  id: string | number // collection_id (uuid) or tubestock plant id
   ident: string
   num: number
   name: string
@@ -38,7 +38,7 @@ type Plant = {
   qty: number
   date: string // last fed, yyyy-mm-dd, or ''
   rec: string // fertiliser text as recorded
-  notes: string // tubestock growing_on_notes
+  notes: string // tubestock plant feed_log
   baseKeys: string[] // which fertiliser lists this plant belongs to (fixed at load)
   spNo: number | null // species number, used to look up the favourite fertiliser
   fav: string // key of the species' favourite fertiliser, or '' when none is recorded
@@ -126,7 +126,7 @@ function keysFor(rec: string): string[] {
   return [rec.trim() ? 'oth' : 'none']
 }
 
-// Latest "YYYY-MM-DD: fertilised with X." line in a tubestock's growing_on_notes.
+// Latest "YYYY-MM-DD: fertilised with X." line in a tubestock plant's feed_log.
 function lastFeedFromNotes(notes: string): { date: string; rec: string } {
   const re = /(\d{4}-\d{2}-\d{2}): fertilised with ([^.\n]+)\./g
   let date = ''
@@ -142,7 +142,7 @@ function lastFeedFromNotes(notes: string): { date: string; rec: string } {
   return { date, rec }
 }
 
-// A hold line in a tubestock's growing_on_notes defers its next feed, for example after a repot:
+// A hold line in a tubestock plant's feed_log defers its next feed, for example after a repot:
 //   "2026-10-09: repotted. Hold fertiliser until 2026-10-31."
 // The date before the colon is when the hold was written. The hold stops applying as soon as a
 // feed is logged after that date, so ticking the plant clears it. Returns the hold-until date or ''.
@@ -171,21 +171,6 @@ function writeUndo(map: Record<string, UndoEntry>) {
   } catch {
     // storage full or blocked: undo just will not be available after a reload
   }
-}
-
-async function fetchNames(table: 'species' | 'variants', nums: number[]): Promise<Record<number, string>> {
-  const out: Record<number, string> = {}
-  for (let i = 0; i < nums.length; i += 100) {
-    const chunk = nums.slice(i, i + 100)
-    if (table === 'species') {
-      const { data } = await supabase.from('species').select('sp_no, species').in('sp_no', chunk)
-      for (const r of data || []) out[r.sp_no] = r.species
-    } else {
-      const { data } = await supabase.from('variants').select('sp_no, variant_name').in('sp_no', chunk)
-      for (const r of data || []) out[r.sp_no] = r.variant_name
-    }
-  }
-  return out
 }
 
 // Favourite fertiliser and feeding interval per species, from the species
@@ -309,14 +294,14 @@ export default function FertiliserWalkPage() {
     setLoading(true)
     setLoadError(null)
     try {
-      const [cRes, tRes] = await Promise.all([fetch('/api/collection'), fetch('/api/tubestock')])
+      const [cRes, tRes] = await Promise.all([fetch('/api/collection'), fetch('/api/tubestock-plants')])
       if (!cRes.ok || !tRes.ok) {
         setLoadError('Could not load your plants. Check your signal and try again.')
         setLoading(false)
         return
       }
       const cRows: any[] = await cRes.json()
-      const tRows: any[] = await tRes.json()
+      const tJson = await tRes.json()
 
       const list: Plant[] = []
 
@@ -351,30 +336,22 @@ export default function FertiliserWalkPage() {
         })
       }
 
-      const growing = (tRows || []).filter(r => r.status === 'growing_on')
-      const spNos = [...new Set(growing.map(r => r.sp_no).filter(Boolean))] as number[]
-      const vNos = [...new Set(growing.map(r => r.variant_sp_no).filter(Boolean))] as number[]
-      const [spNames, vNames] = await Promise.all([fetchNames('species', spNos), fetchNames('variants', vNos)])
-
-      for (const r of growing) {
-        const notes = String(r.growing_on_notes || '')
+      // Tubestock: one row per plant, grouped by its location or pod.
+      const tData: { plants: any[] } = tJson
+      for (const r of tData.plants || []) {
+        if (r.status !== 'growing_on') continue
+        const notes = String(r.feed_log || '')
         const feed = lastFeedFromNotes(notes)
-        const ident = String(r.tubestock_number || `TS#${r.id}`)
-        const digits = /(\d+)/.exec(ident)
-        const name =
-          (r.variant_sp_no && vNames[r.variant_sp_no]) ||
-          (r.sp_no && spNames[r.sp_no]) ||
-          r.species_name_text ||
-          'Unlinked species'
+        const parts = /(\d+)\/(\d+)/.exec(String(r.tag))
         list.push({
-          key: ident,
+          key: r.tag,
           kind: 'tube',
           id: r.id,
-          ident,
-          num: digits ? Number(digits[1]) : 0,
-          name,
-          loc: 'Tubestock',
-          qty: Number(r.quantity) || 1,
+          ident: r.tag,
+          num: parts ? Number(parts[1]) * 1000 + Number(parts[2]) : 0,
+          name: r.species,
+          loc: String(r.location || '').trim() || 'Tubestock',
+          qty: 1,
           date: feed.date,
           rec: feed.rec,
           notes,
@@ -545,7 +522,7 @@ export default function FertiliserWalkPage() {
       const line = `${today}: fertilised with ${mixLabel}.`
       const base = p.notes.replace(/\s+$/, '')
       const newNotes = base ? `${base}\n${line}` : line
-      await patchJson('/api/tubestock', { id: p.id, growing_on_notes: newNotes })
+      await patchJson('/api/tubestock-plants', { id: p.id, feed_log: newNotes })
       const feed = lastFeedFromNotes(newNotes)
       patchPlant(p.key, { notes: newNotes, date: feed.date, rec: feed.rec, careDue: holdFromNotes(newNotes, feed.date) })
     }
@@ -603,7 +580,7 @@ export default function FertiliserWalkPage() {
         })
         .join('\n')
         .replace(/\s+$/, '')
-      await patchJson('/api/tubestock', { id: p.id, growing_on_notes: remaining || null })
+      await patchJson('/api/tubestock-plants', { id: p.id, feed_log: remaining || null })
       const feed = lastFeedFromNotes(remaining)
       patchPlant(p.key, { notes: remaining, date: feed.date, rec: feed.rec, careDue: holdFromNotes(remaining, feed.date) })
     }
@@ -743,7 +720,7 @@ export default function FertiliserWalkPage() {
         disabled={working}
         style={{
           display: 'grid',
-          gridTemplateColumns: '78px 1fr auto',
+          gridTemplateColumns: 'minmax(78px, max-content) 1fr auto',
           gap: '10px',
           alignItems: 'center',
           width: '100%',
@@ -776,7 +753,7 @@ export default function FertiliserWalkPage() {
         <div>
           <div style={{ fontStyle: 'italic', fontWeight: 500 }}>
             {p.name}
-            {p.kind === 'tube' ? `  x${p.qty}` : ''}
+            
           </div>
           <div style={{ fontSize: '15px', color: C.muted, marginTop: '2px' }}>
             {fedText(p)}
@@ -1038,7 +1015,7 @@ export default function FertiliserWalkPage() {
         <p style={{ marginTop: '26px', fontSize: '14px', color: C.muted, borderTop: `2px solid ${C.line}`, paddingTop: '10px' }}>
           Fertiliser names are grouped from what is typed in each record, so a plant recorded with two products
           appears under both. Tick several products under Log as to record a mix in one tap. Ticking a tree saves the fertiliser and today&apos;s date to its record straight away.
-          Ticking tubestock adds a dated line to its growing-on notes. A ticked plant stays in its list until you
+          Ticking tubestock adds a dated line to that plant's feeding log. A ticked plant stays in its list until you
           reload, so you can still tap it again to undo.
         </p>
       </div>
