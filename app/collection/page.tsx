@@ -76,6 +76,8 @@ function CollectionPageInner() {
   // is shareable like the other filters).
   const [showDeceased, setShowDeceased] = useState(() => searchParams.get('deceased') === '1')
 
+  const [favouritesOnly, setFavouritesOnly] = useState(() => searchParams.get('fav') === '1')
+
   useEffect(() => { fetchTrees() }, [])
 
   // Keep the URL query string in sync with the current view so it's always
@@ -90,9 +92,10 @@ function CollectionPageInner() {
     if (filterFrost !== 'all') qs.set('frost', filterFrost)
     if (filterOverdue !== 'all') qs.set('overdue', '1')
     if (showDeceased) qs.set('deceased', '1')
+    if (favouritesOnly) qs.set('fav', '1')
     const query = qs.toString()
     router.replace(query ? `/collection?${query}` : '/collection', { scroll: false })
-  }, [search, groupBy, filterGenus, filterOrigin, filterFrost, filterOverdue, showDeceased])
+  }, [search, groupBy, filterGenus, filterOrigin, filterFrost, filterOverdue, showDeceased, favouritesOnly])
 
   useEffect(() => {
     if (!showAddModal) {
@@ -313,6 +316,7 @@ function CollectionPageInner() {
 
   const filtered = trees.filter(t => {
     if (!showDeceased && isDeceased(t)) return false
+    if (favouritesOnly && !t.is_favourite) return false
     const matchesSearch = !search.trim() ||
       (t.display_name || '').toLowerCase().includes(search.toLowerCase()) ||
       (t.tree_name || '').toLowerCase().includes(search.toLowerCase()) ||
@@ -332,7 +336,7 @@ function CollectionPageInner() {
     return matchesSearch && matchesGenus && matchesOrigin && matchesFrost && matchesOverdue
   })
 
-  const activeFilterCount = (filterGenus ? 1 : 0) + (filterOrigin !== 'all' ? 1 : 0) + (filterFrost !== 'all' ? 1 : 0) + (filterOverdue !== 'all' ? 1 : 0) + (showDeceased ? 1 : 0)
+  const activeFilterCount = (filterGenus ? 1 : 0) + (filterOrigin !== 'all' ? 1 : 0) + (filterFrost !== 'all' ? 1 : 0) + (filterOverdue !== 'all' ? 1 : 0) + (showDeceased ? 1 : 0) + (favouritesOnly ? 1 : 0)
 
   // Group the filtered list either by species (alphabetical, default) or by
   // physical location (for walking the garden with a specific area in mind).
@@ -391,6 +395,7 @@ function CollectionPageInner() {
     if (filterFrost !== 'all') qs.set('frost', filterFrost)
     if (filterOverdue !== 'all') qs.set('overdue', '1')
     if (showDeceased) qs.set('deceased', '1')
+    if (favouritesOnly) qs.set('fav', '1')
     const query = qs.toString()
     const backUrl = query ? `/collection?${query}` : '/collection'
     try {
@@ -399,7 +404,7 @@ function CollectionPageInner() {
       // sessionStorage can throw in rare private-browsing edge cases -- Next/Previous
       // and Back just fall back to their defaults on the detail page if this fails.
     }
-  }, [grouped, loading, search, groupBy, filterGenus, filterOrigin, filterFrost, filterOverdue, showDeceased])
+  }, [grouped, loading, search, groupBy, filterGenus, filterOrigin, filterFrost, filterOverdue, showDeceased, favouritesOnly])
 
   const healthColor: Record<string, string> = {
     'Excellent': '#16a34a', 'Good': '#65a30d', 'Stressed': '#d97706',
@@ -617,6 +622,26 @@ function CollectionPageInner() {
           </div>
 
           <div>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: '#6b7280', marginBottom: '6px' }}>Favourites</label>
+            <div style={{ display: 'flex', gap: '6px' }}>
+              {([false, true] as const).map(opt => (
+                <button
+                  key={String(opt)}
+                  onClick={() => setFavouritesOnly(opt)}
+                  style={{
+                    border: '1px solid ' + (favouritesOnly === opt ? '#16a34a' : '#e2e8f0'),
+                    background: favouritesOnly === opt ? '#16a34a' : '#fff',
+                    color: favouritesOnly === opt ? '#fff' : '#374151',
+                    borderRadius: '6px', padding: '6px 12px', fontSize: '13px', cursor: 'pointer'
+                  }}
+                >
+                  {opt ? 'Favourites only' : 'All'}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
             <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: '#6b7280', marginBottom: '6px' }}>Deceased trees</label>
             <div style={{ display: 'flex', gap: '6px' }}>
               {([false, true] as const).map(opt => (
@@ -638,7 +663,7 @@ function CollectionPageInner() {
 
           {activeFilterCount > 0 && (
             <button
-              onClick={() => { setFilterGenus(''); setFilterOrigin('all'); setFilterFrost('all'); setFilterOverdue('all'); setShowDeceased(false) }}
+              onClick={() => { setFilterGenus(''); setFilterOrigin('all'); setFilterFrost('all'); setFilterOverdue('all'); setShowDeceased(false); setFavouritesOnly(false) }}
               style={{ alignSelf: 'flex-end', background: 'none', border: 'none', color: '#dc2626', fontSize: '13px', cursor: 'pointer', textDecoration: 'underline' }}
             >
               Clear filters
