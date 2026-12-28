@@ -399,6 +399,8 @@ export default function FertiliserWalkPage() {
           pl.fav = f.fav
           pl.intervalDays = f.interval
         }
+        // Growth programme: all tubestock is fed fortnightly, whatever the species interval.
+        if (pl.kind === 'tube') pl.intervalDays = 14
       }
 
       setPlants(list)
