@@ -175,8 +175,9 @@ function writeUndo(map: Record<string, UndoEntry>) {
 
 // Favourite fertiliser and feeding interval per species, from the species
 // fertilisation record. The favourite is the first product named in
-// recommended_products and is only used for researched species (Provisional or
-// Verified), so generic default text is never shown as a favourite. The interval
+// recommended_products and is used for researched species (Provisional or
+// Verified) or where the owner has marked a BonsaiAustralis favourite, so
+// generic default text is never shown as a favourite. The interval
 // (feed_interval_days) is an owner setting and is used whenever it is present.
 type SpeciesFeed = { fav: string; interval: number | null }
 
@@ -191,8 +192,9 @@ async function fetchFavourites(spNos: number[]): Promise<Record<number, SpeciesF
         .in('sp_no', chunk)
       for (const r of data || []) {
         let best = ''
-        if (r.research_status === 'Provisional' || r.research_status === 'Verified') {
-          const text = String(r.recommended_products || '')
+        const text = String(r.recommended_products || '')
+        // An owner-set favourite is shown whatever the research status.
+        if (r.research_status === 'Provisional' || r.research_status === 'Verified' || text.includes('(BonsaiAustralis favourite')) {
           let bestAt = Infinity
           for (const pr of REAL_PRODUCTS) {
             const m = pr.re ? pr.re.exec(text) : null
