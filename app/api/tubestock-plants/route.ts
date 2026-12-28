@@ -21,6 +21,13 @@ async function speciesNames(ids: number[]) {
   if (!ids.length) return map
   const { data } = await supabaseServer.from('species').select('sp_no, species, common_name').in('sp_no', ids)
   for (const s of data ?? []) map[s.sp_no] = s
+
+  // Cultivars and subspecies live in `variants`, not `species`.
+  const missing = ids.filter(id => !map[id])
+  if (missing.length) {
+    const { data: variants } = await supabaseServer.from('variants').select('sp_no, variant_name, common_name').in('sp_no', missing)
+    for (const v of variants ?? []) map[v.sp_no] = { species: v.variant_name, common_name: v.common_name }
+  }
   return map
 }
 
