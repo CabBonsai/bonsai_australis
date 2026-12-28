@@ -25,8 +25,14 @@ async function speciesNames(ids: number[]) {
   // Cultivars and subspecies live in `variants`, not `species`.
   const missing = ids.filter(id => !map[id])
   if (missing.length) {
-    const { data: variants } = await supabaseServer.from('variants').select('sp_no, variant_name, common_name').in('sp_no', missing)
-    for (const v of variants ?? []) map[v.sp_no] = { species: v.variant_name, common_name: v.common_name }
+    const { data: variants } = await supabaseServer.from('variants').select('sp_no, variant_name, common_name, parent_sp_no').in('sp_no', missing)
+    const { data: parents } = await supabaseServer.from('species').select('sp_no, species').in('sp_no', (variants ?? []).map(v => v.parent_sp_no).filter(Boolean))
+    for (const v of variants ?? []) {
+      const parent = parents?.find(x => x.sp_no === v.parent_sp_no)?.species
+      // Some variant names are bare ("Mini"); put the species name in front of those.
+      const full = !parent || v.variant_name.startsWith(parent.split(' ')[0]) ? v.variant_name : `${parent} '${v.variant_name}'`
+      map[v.sp_no] = { species: full, common_name: v.common_name }
+    }
   }
   return map
 }
