@@ -11,6 +11,8 @@ export default function SpeciesList() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [topMode, setTopMode] = useState(false)
+  // Top 300 order: grouped by research tier, or one straight ranking by score.
+  const [byScore, setByScore] = useState(false)
   const [nativeFilter, setNativeFilter] = useState<'all' | 'native' | 'non-native'>('all')
   const [page, setPage] = useState(0)
   const [totalCount, setTotalCount] = useState<number | null>(null)
@@ -21,7 +23,7 @@ export default function SpeciesList() {
   // user wants and can look like "no results" if the new set is smaller.
   useEffect(() => {
     setPage(0)
-  }, [search, nativeFilter, topMode])
+  }, [search, nativeFilter, topMode, byScore])
 
   useEffect(() => {
     if (topMode) {
@@ -32,7 +34,7 @@ export default function SpeciesList() {
       fetchSpecies(search, page)
     }, 300)
     return () => clearTimeout(timeout)
-  }, [search, topMode, nativeFilter, page])
+  }, [search, topMode, nativeFilter, page, byScore])
 
   // Ranks confidence tiers so genuinely-researched species surface above
   // genus-wide estimates, regardless of raw score. The vast majority of
@@ -79,6 +81,14 @@ export default function SpeciesList() {
       case 3: return 'Bulk genus-level default score, not yet researched individually'
       default: return 'No research started — raw default only'
     }
+  }
+
+  function compareRanked(a: any, b: any) {
+    if (!byScore) {
+      const tierDiff = tierPriority(a.research_status) - tierPriority(b.research_status)
+      if (tierDiff !== 0) return tierDiff
+    }
+    return (b.final_bonsai_score ?? 0) - (a.final_bonsai_score ?? 0)
   }
 
   async function fetchTop300() {
@@ -128,11 +138,7 @@ export default function SpeciesList() {
     }
 
     const scoreRows = (allScoreRows || [])
-      .sort((a, b) => {
-        const tierDiff = tierPriority(a.research_status) - tierPriority(b.research_status)
-        if (tierDiff !== 0) return tierDiff
-        return (b.final_bonsai_score ?? 0) - (a.final_bonsai_score ?? 0)
-      })
+      .sort(compareRanked)
       .slice(0, 300)
 
     const spNos = (scoreRows || []).map(r => r.sp_no)
@@ -152,12 +158,7 @@ export default function SpeciesList() {
     const scoreBySpNo = new Map((scoreRows || []).map(r => [r.sp_no, r]))
     const merged = (speciesRows || [])
       .map(s => ({ ...s, ...scoreBySpNo.get(s.sp_no) }))
-      .sort((a, b) => {
-        const tierDiff = tierPriority(a.research_status) - tierPriority(b.research_status)
-        if (tierDiff !== 0) return tierDiff
-        return (b.final_bonsai_score ?? 0) - (a.final_bonsai_score ?? 0)
-      })
-
+      .sort(compareRanked)
 
     setSpecies(merged)
     setTotalCount(null) // Top 300 is a fixed one-shot list, not paginated
@@ -343,6 +344,29 @@ export default function SpeciesList() {
         >
           🏆 Top 300
         </button>
+        {topMode && (
+          <div style={{ display: 'flex', border: '1px solid #d1d5db', borderRadius: '8px', overflow: 'hidden' }}>
+            {([false, true] as const).map((opt, i) => (
+              <button
+                key={String(opt)}
+                onClick={() => setByScore(opt)}
+                style={{
+                  fontSize: '13px',
+                  fontWeight: 600,
+                  background: byScore === opt ? '#16a34a' : 'white',
+                  color: byScore === opt ? 'white' : '#374151',
+                  padding: '10px 12px',
+                  border: 'none',
+                  borderLeft: i > 0 ? '1px solid #d1d5db' : 'none',
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {opt ? 'By score' : 'Grouped'}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {error && <p style={{ color: '#dc2626', marginBottom: '16px' }}>Error: {error}</p>}
@@ -361,7 +385,7 @@ export default function SpeciesList() {
           const idx = topMode ? page * PAGE_SIZE + localIdx : localIdx
           const currentTier = topMode ? tierPriority(s.research_status) : null
           const prevTier = topMode && idx > 0 ? tierPriority(species[idx - 1].research_status) : null
-          const showDivider = topMode && (idx === 0 || currentTier !== prevTier)
+          const showDivider = topMode && !byScore && (idx === 0 || currentTier !== prevTier)
           return (
           <Fragment key={s.sp_no}>
             {showDivider && (
